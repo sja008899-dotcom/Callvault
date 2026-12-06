@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vault_slate_950">#FF0B1120</color>
+    <color name="vault_slate_900">#FF0F172A</color>
+    <color name="vault_teal_500">#FF14B8A6</color>
+    <color name="vault_amber_500">#FFF59E0B</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

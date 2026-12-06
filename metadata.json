@@ -1,0 +1,6 @@
+{
+  "name": "CallVault",
+  "description": "Offline call monitoring, Samsung built-in call recording importer, and transparent audio archive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

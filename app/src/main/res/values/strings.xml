@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CallVault</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_recordings">Recordings</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_monitoring_name">Call Monitor</string>
+    <string name="notif_channel_monitoring_desc">Shows when CallVault is monitoring call start and end events</string>
+    <string name="notif_channel_recording_name">Active Microphone Recording</string>
+    <string name="notif_channel_recording_desc">Visible indicator whenever optional microphone fallback is recording</string>
+    <string name="notif_channel_alerts_name">Import &amp; Status Alerts</string>
+    <string name="notif_channel_alerts_desc">Reports imported system recordings or blocked/failed capture reasons</string>
+    <string name="notif_monitor_title">CallVault Monitor Active</string>
+    <string name="notif_monitor_body">Listening for call start/end to organize &amp; import recordings locally</string>
+    <string name="notif_recording_mic_active">Microphone recording active (MICROPHONE_ONLY — not two-way)</string>
+    <string name="notif_blocked_title">CallVault Recording Blocked</string>
+    <string name="notif_recording_failed_title">CallVault Capture Failed</string>
+    <string name="notif_mic_saved_title">Mic-Only Audio Saved</string>
+    <string name="notif_mic_saved_body">Saved as MICROPHONE_ONLY. Tap to review audio.</string>
+    <string name="notif_import_success_title">System Call Recording Imported</string>
+    <string name="notif_import_success_body">Imported %1$d recording(s). Listen to confirm two-way audio.</string>
+    <string name="notif_monitor_failed_title">Call Monitor Stopped</string>
+    <string name="notif_monitor_failed_body">READ_PHONE_STATE permission is required to monitor calls.</string>
+
+    <!-- Consent / Legal Disclosure -->
+    <string name="consent_title">Privacy &amp; Technical Disclosure</string>
+    <string name="consent_subtitle">Offline Call Archive for Personal Use</string>
+    <string name="consent_point_legal_title">Legal Responsibility</string>
+    <string name="consent_point_legal_body">Record only conversations you are legally permitted to record in your jurisdiction. CallVault always displays a visible notification when active and never hides recording.</string>
+    <string name="consent_point_reality_title">Honest Android 12+ Technical Reality</string>
+    <string name="consent_point_reality_body">Standard third-party apps on Android 12 cannot capture both sides of a cellular call. Best path: enable your phone\'s built-in call recorder (e.g. Samsung Phone &gt; Settings &gt; Record calls) and link its folder in CallVault for automatic post-call import.</string>
+    <string name="consent_point_offline_title">100% Offline &amp; Private</string>
+    <string name="consent_point_offline_body">CallVault requests NO INTERNET permission, contains no cloud sync, no analytics, and no ads. All files and logs stay locally on your device.</string>
+    <string name="consent_accept_button">I Understand &amp; Agree</string>
+
+    <!-- Home -->
+    <string name="home_monitor_toggle">Auto Call Monitoring</string>
+    <string name="home_monitor_running">Monitor Service Active</string>
+    <string name="home_monitor_stopped">Monitor Service Off</string>
+    <string name="home_mic_recording_live">Mic Recording Live (MIC ONLY)</string>
+    <string name="home_scan_folder">Scan Linked Folder</string>
+    <string name="home_manual_import">Import Files</string>
+    <string name="home_capability_card_title">Device &amp; Two-Way Status</string>
+    <string name="home_direct_two_way_no">Direct In-App Two-Way: Unavailable (Android OS)</string>
+    <string name="home_folder_linked_yes">System Folder Linked: Yes (SAF Ready)</string>
+    <string name="home_folder_linked_no">System Folder Linked: Not Linked Yet</string>
+    <string name="home_stat_calls">Total Calls</string>
+    <string name="home_stat_files">Audio Files</string>
+    <string name="home_stat_verified">Verified 2-Way</string>
+    <string name="home_stat_free">Free Space</string>
+    <string name="home_recent_calls">Recent Activity</string>
+    <string name="home_empty_title">No Call Records Yet</string>
+    <string name="home_empty_body">Link your Samsung call recordings folder or enable auto-monitoring to begin organizing calls offline.</string>
+    <string name="home_setup_wizard_cta">Open Setup Wizard</string>
+
+    <!-- Recordings -->
+    <string name="tab_all">All</string>
+    <string name="tab_incoming">Incoming</string>
+    <string name="tab_outgoing">Outgoing</string>
+    <string name="tab_unknown">Unknown</string>
+    <string name="search_placeholder">Search contact, number, or file…</string>
+    <string name="filter_all_time">All Dates</string>
+    <string name="filter_today">Today</string>
+    <string name="filter_7_days">7 Days</string>
+    <string name="filter_30_days">30 Days</string>
+    <string name="action_share">Share</string>
+    <string name="action_delete">Delete</string>
+    <string name="delete_confirm_title">Delete Recording?</string>
+    <string name="delete_confirm_body">This permanently removes the database entry and local audio file.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+
+    <!-- Badges / Labels -->
+    <string name="badge_mic_only">MICROPHONE_ONLY</string>
+    <string name="badge_system_imported">SYSTEM_IMPORTED</string>
+    <string name="badge_two_way_verified">2-Way Verified</string>
+    <string name="badge_unverified">Unverified 2-Way</string>
+    <string name="status_imported">Imported</string>
+    <string name="status_mic_only">Mic Only</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_partial">Partial</string>
+    <string name="status_unsupported">No Audio</string>
+    <string name="status_missed">Missed / Rejected</string>
+    <string name="status_active">In Progress</string>
+
+    <!-- Detail -->
+    <string name="detail_title">Call Details</string>
+    <string name="detail_mic_warning">Warning: Recorded from device microphone only. Remote party voice may be faint or silent. Never treat as verified two-way audio.</string>
+    <string name="detail_imported_notice">Imported from system recorder. Listen below and confirm only if you clearly hear both voices.</string>
+    <string name="detail_verify_button">I Heard Both Sides — Verify Two-Way</string>
+    <string name="detail_unverify_button">Revoke Two-Way Verification</string>
+    <string name="detail_no_audio">No audio file is attached to this call event.</string>
+    <string name="detail_metadata_title">Session Metadata</string>
+    <string name="meta_direction">Direction</string>
+    <string name="meta_started">Started</string>
+    <string name="meta_ended">Ended</string>
+    <string name="meta_duration">Duration</string>
+    <string name="meta_source">Audio Source</string>
+    <string name="meta_status">Status</string>
+    <string name="meta_format">Format</string>
+    <string name="meta_size">File Size</string>
+    <string name="meta_filename">File Name</string>
+    <string name="meta_notes">Notes / Error</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings &amp; Compatibility</string>
+    <string name="settings_section_import">Samsung System Recorder Import</string>
+    <string name="settings_link_folder">Link Recordings Folder (SAF)</string>
+    <string name="settings_folder_linked">Linked: %1$s</string>
+    <string name="settings_folder_not_linked">Not linked (Typical: Internal storage/Recordings/Call)</string>
+    <string name="settings_auto_import">Auto-import after call ends</string>
+    <string name="settings_export_mediastore">Also export copy to Device Recordings</string>
+    <string name="settings_section_mic">Optional Microphone Fallback</string>
+    <string name="settings_mic_fallback">Enable Microphone Fallback (Mic Only)</string>
+    <string name="settings_mic_fallback_desc">Off by default. Captures MIC only while call is active; never guaranteed for both sides or background Android 12+ starts.</string>
+    <string name="settings_audio_quality">Microphone Quality</string>
+    <string name="settings_section_privacy">Privacy, Storage &amp; Language</string>
+    <string name="settings_app_lock">Biometric / PIN App Lock</string>
+    <string name="settings_auto_cleanup">Auto-Delete Old Calls</string>
+    <string name="settings_cleanup_off">Off</string>
+    <string name="settings_cleanup_days">%1$d days</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_view_disclosure">View Legal Disclosure</string>
+    <string name="settings_permissions_wizard">Permissions &amp; Setup Wizard</string>
+    <string name="settings_battery_guidance">Battery Optimization Settings</string>
+    <string name="settings_battery_desc">Disable battery restriction for CallVault on Samsung One UI so call monitoring is not killed in background.</string>
+    <string name="settings_logs_title">Local Diagnostic Logs (No Audio Content)</string>
+    <string name="settings_clear_logs">Clear Logs</string>
+    <string name="settings_compatibility_title">Compatibility Report</string>
+
+    <!-- Permissions Wizard -->
+    <string name="perms_title">Setup Wizard</string>
+    <string name="perms_subtitle">Grant permissions once — CallVault never nags per call</string>
+    <string name="perms_granted">Granted</string>
+    <string name="perms_missing">Not Granted</string>
+    <string name="perms_grant_btn">Grant</string>
+    <string name="perms_optional">Optional</string>
+    <string name="perms_required">Required</string>
+    <string name="perms_finish_btn">Finish Setup</string>
+    <string name="lock_title">CallVault Locked</string>
+    <string name="lock_subtitle">Authenticate with fingerprint or device PIN to access recordings.</string>
+    <string name="lock_unlock_btn">Unlock</string>
+</resources>

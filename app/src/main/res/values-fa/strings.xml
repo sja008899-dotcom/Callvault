@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CallVault</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">خانه</string>
+    <string name="nav_recordings">ضبط‌ها</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_monitoring_name">پایش تماس</string>
+    <string name="notif_channel_monitoring_desc">نمایش وضعیت فعال بودن تشخیص خودکار شروع و پایان تماس</string>
+    <string name="notif_channel_recording_name">ضبط فعال میکروفون</string>
+    <string name="notif_channel_recording_desc">نشانگر دائمی هنگام فعال بودن ضبط پشتیبان میکروفون</string>
+    <string name="notif_channel_alerts_name">هشدارهای واردسازی و وضعیت</string>
+    <string name="notif_channel_alerts_desc">گزارش فایل‌های واردشده یا خطاهای مسدودسازی ضبط</string>
+    <string name="notif_monitor_title">پایش تماس CallVault فعال است</string>
+    <string name="notif_monitor_body">تشخیص خودکار شروع و پایان تماس و واردسازی آفلاین فایل‌ها</string>
+    <string name="notif_recording_mic_active">ضبط میکروفون فعال است (فقط میکروفون — دوطرفه نیست)</string>
+    <string name="notif_blocked_title">ضبط CallVault متوقف شد</string>
+    <string name="notif_recording_failed_title">خطا در ضبط CallVault</string>
+    <string name="notif_mic_saved_title">فایل فقط-میکروفون ذخیره شد</string>
+    <string name="notif_mic_saved_body">با برچسب MICROPHONE_ONLY ذخیره شد. برای بررسی لمس کنید.</string>
+    <string name="notif_import_success_title">فایل ضبط سیستم وارد شد</string>
+    <string name="notif_import_success_body">%1$d فایل جدید وارد شد. پس از شنیدن، دوطرفه بودن را تأیید کنید.</string>
+    <string name="notif_monitor_failed_title">پایش تماس متوقف شد</string>
+    <string name="notif_monitor_failed_body">برای تشخیص تماس به دسترسی READ_PHONE_STATE نیاز است.</string>
+
+    <!-- Consent / Legal Disclosure -->
+    <string name="consent_title">شفافیت فنی و تعهد حریم خصوصی</string>
+    <string name="consent_subtitle">بایگانی آفلاین تماس برای استفاده شخصی</string>
+    <string name="consent_point_legal_title">مسئولیت قانونی</string>
+    <string name="consent_point_legal_body">فقط مکالماتی را ضبط کنید که قانوناً مجاز به ضبط آن‌ها هستید. برنامه همیشه هنگام فعالیت اعلان واضح نمایش می‌دهد و هرگز ضبط را مخفی نمی‌کند.</string>
+    <string name="consent_point_reality_title">واقعیت فنی اندروید ۱۲ و بالاتر</string>
+    <string name="consent_point_reality_body">اپلیکیشن‌های عادی در اندروید ۱۲ امکان ضبط مستقیم صدای هر دو طرف تماس را ندارند. بهترین روش: ضبط خودکار را در برنامه تلفن سامسونگ فعال کرده و پوشه آن را به CallVault متصل کنید تا فایل‌ها خودکار وارد و دسته‌بندی شوند.</string>
+    <string name="consent_point_offline_title">کاملاً آفلاین و بدون اینترنت</string>
+    <string name="consent_point_offline_body">CallVault هیچ دسترسی اینترنتی (INTERNET) ندارد، هیچ ابری استفاده نمی‌کند، تبلیغات و ردیابی ندارد و همه فایل‌ها در گوشی شما می‌مانند.</string>
+    <string name="consent_accept_button">متوجه شدم و می‌پذیرم</string>
+
+    <!-- Home -->
+    <string name="home_monitor_toggle">پایش خودکار تماس</string>
+    <string name="home_monitor_running">سرویس پایش فعال است</string>
+    <string name="home_monitor_stopped">سرویس پایش خاموش است</string>
+    <string name="home_mic_recording_live">ضبط میکروفون فعال (فقط میکروفون)</string>
+    <string name="home_scan_folder">اسکن پوشه متصل</string>
+    <string name="home_manual_import">واردسازی دستی</string>
+    <string name="home_capability_card_title">وضعیت دستگاه و ضبط دوطرفه</string>
+    <string name="home_direct_two_way_no">ضبط مستقیم دوطرفه داخل اپ: غیرممکن (محدودیت اندروید)</string>
+    <string name="home_folder_linked_yes">پوشه ضبط سیستم: متصل (آماده SAF)</string>
+    <string name="home_folder_linked_no">پوشه ضبط سیستم: هنوز متصل نشده</string>
+    <string name="home_stat_calls">کل تماس‌ها</string>
+    <string name="home_stat_files">فایل‌های صوتی</string>
+    <string name="home_stat_verified">تأیید دوطرفه</string>
+    <string name="home_stat_free">فضای آزاد</string>
+    <string name="home_recent_calls">فعالیت‌های اخیر</string>
+    <string name="home_empty_title">هنوز تماسی ثبت نشده است</string>
+    <string name="home_empty_body">پوشه ضبط تماس سامسونگ را متصل کنید یا پایش خودکار را روشن نمایید.</string>
+    <string name="home_setup_wizard_cta">باز کردن راهنمای راه‌اندازی</string>
+
+    <!-- Recordings -->
+    <string name="tab_all">همه</string>
+    <string name="tab_incoming">ورودی</string>
+    <string name="tab_outgoing">خروجی</string>
+    <string name="tab_unknown">نامشخص</string>
+    <string name="search_placeholder">جستجوی نام مخاطب، شماره یا نام فایل…</string>
+    <string name="filter_all_time">همه تاریخ‌ها</string>
+    <string name="filter_today">امروز</string>
+    <string name="filter_7_days">۷ روز اخیر</string>
+    <string name="filter_30_days">۳۰ روز اخیر</string>
+    <string name="action_share">اشتراک‌گذاری</string>
+    <string name="action_delete">حذف</string>
+    <string name="delete_confirm_title">فایل ضبط‌شده حذف شود؟</string>
+    <string name="delete_confirm_body">این کار رکورد دیتابیس و فایل صوتی را برای همیشه پاک می‌کند.</string>
+    <string name="action_cancel">انصراف</string>
+    <string name="action_confirm">تأیید</string>
+
+    <!-- Badges / Labels -->
+    <string name="badge_mic_only">فقط میکروفون (MICROPHONE_ONLY)</string>
+    <string name="badge_system_imported">واردشده از سیستم (SYSTEM_IMPORTED)</string>
+    <string name="badge_two_way_verified">تأیید دوطرفه</string>
+    <string name="badge_unverified">تأییدنشده</string>
+    <string name="status_imported">واردشده</string>
+    <string name="status_mic_only">فقط میکروفون</string>
+    <string name="status_failed">ناموفق</string>
+    <string name="status_partial">ناقص</string>
+    <string name="status_unsupported">بدون صدا</string>
+    <string name="status_missed">ازدست‌رفته / ردشده</string>
+    <string name="status_active">در جریان</string>
+
+    <!-- Detail -->
+    <string name="detail_title">جزئیات تماس</string>
+    <string name="detail_mic_warning">هشدار: فقط از میکروفون دستگاه ضبط شده است. صدای طرف مقابل ممکن است ضعیف یا ناموجود باشد و دوطرفه محسوب نمی‌شود.</string>
+    <string name="detail_imported_notice">واردشده از ضبط سیستم. فایل را پخش کنید و تنها در صورت شنیدن صدای هر دو طرف تأیید نمایید.</string>
+    <string name="detail_verify_button">صدای هر دو طرف را شنیدم — تأیید دوطرفه</string>
+    <string name="detail_unverify_button">لغو تأیید دوطرفه</string>
+    <string name="detail_no_audio">هیچ فایل صوتی به این تماس پیوست نشده است.</string>
+    <string name="detail_metadata_title">اطلاعات جلسه تماس</string>
+    <string name="meta_direction">نوع تماس</string>
+    <string name="meta_started">زمان شروع</string>
+    <string name="meta_ended">زمان پایان</string>
+    <string name="meta_duration">مدت زمان</string>
+    <string name="meta_source">منبع صدا</string>
+    <string name="meta_status">وضعیت</string>
+    <string name="meta_format">فرمت</string>
+    <string name="meta_size">حجم فایل</string>
+    <string name="meta_filename">نام فایل</string>
+    <string name="meta_notes">توضیحات / خطا</string>
+
+    <!-- Settings -->
+    <string name="settings_title">تنظیمات و سازگاری</string>
+    <string name="settings_section_import">واردسازی از ضبط تماس سامسونگ</string>
+    <string name="settings_link_folder">اتصال پوشه ضبط تماس (SAF)</string>
+    <string name="settings_folder_linked">متصل به: %1$s</string>
+    <string name="settings_folder_not_linked">متصل نشده (مسیر معمول: Internal storage/Recordings/Call)</string>
+    <string name="settings_auto_import">واردسازی خودکار پس از پایان تماس</string>
+    <string name="settings_export_mediastore">ذخیره یک کپی در پوشه Recordings دستگاه</string>
+    <string name="settings_section_mic">ضبط پشتیبان میکروفون (اختیاری)</string>
+    <string name="settings_mic_fallback">فعال‌سازی ضبط میکروفون (فقط میکروفون)</string>
+    <string name="settings_mic_fallback_desc">به‌طور پیش‌فرض خاموش است. فقط صدای میکروفون را ضبط می‌کند و در پس‌زمینه اندروید ۱۲ تضمینی ندارد.</string>
+    <string name="settings_audio_quality">کیفیت ضبط میکروفون</string>
+    <string name="settings_section_privacy">حریم خصوصی، فضا و زبان</string>
+    <string name="settings_app_lock">قفل اثر انگشت / رمز دستگاه</string>
+    <string name="settings_auto_cleanup">پاکسازی خودکار تماس‌های قدیمی</string>
+    <string name="settings_cleanup_off">خاموش</string>
+    <string name="settings_cleanup_days">%1$d روز</string>
+    <string name="settings_language">زبان برنامه</string>
+    <string name="settings_view_disclosure">مشاهده اطلاعیه قانونی</string>
+    <string name="settings_permissions_wizard">راهنمای دسترسی‌ها</string>
+    <string name="settings_battery_guidance">تنظیمات بهینه‌سازی باتری</string>
+    <string name="settings_battery_desc">در One UI سامسونگ محدودیت باتری را برای CallVault بردارید تا سیستم سرویس پایش را نبندد.</string>
+    <string name="settings_logs_title">گزارش‌های تشخیصی محلی (بدون محتوای مکالمه)</string>
+    <string name="settings_clear_logs">پاک کردن گزارش‌ها</string>
+    <string name="settings_compatibility_title">گزارش سازگاری دستگاه</string>
+
+    <!-- Permissions Wizard -->
+    <string name="perms_title">راه‌اندازی دسترسی‌ها</string>
+    <string name="perms_subtitle">دسترسی‌ها را یک‌بار بدهید — بدون درخواست مجدد در هر تماس</string>
+    <string name="perms_granted">تأیید شده</string>
+    <string name="perms_missing">تأیید نشده</string>
+    <string name="perms_grant_btn">اجازه دادن</string>
+    <string name="perms_optional">اختیاری</string>
+    <string name="perms_required">الزامی</string>
+    <string name="perms_finish_btn">پایان راه‌اندازی</string>
+    <string name="lock_title">CallVault قفل است</string>
+    <string name="lock_subtitle">برای دسترسی به فایل‌های ضبط‌شده، اثر انگشت یا رمز گوشی را وارد کنید.</string>
+    <string name="lock_unlock_btn">باز کردن قفل</string>
+</resources>
