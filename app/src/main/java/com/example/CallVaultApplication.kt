@@ -62,8 +62,19 @@ class CallVaultApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         Logger.init(this)
+        installCrashLogger()
         NotificationChannels.createAll(this)
         container = AppContainer(this)
         Logger.i("CallVaultApp", "Application initialized")
+    }
+
+    private fun installCrashLogger() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            runCatching {
+                Logger.e("UncaughtCrash", "Thread=${thread.name}", throwable)
+            }
+            previous?.uncaughtException(thread, throwable)
+        }
     }
 }

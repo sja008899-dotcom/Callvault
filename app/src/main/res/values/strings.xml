@@ -141,6 +141,8 @@
     <string name="perms_optional">Optional</string>
     <string name="perms_required">Required</string>
     <string name="perms_finish_btn">Finish Setup</string>
+    <string name="perms_samsung_folder_hint">Tip for Galaxy A12: Open Phone app &gt; ⋮ &gt; Settings &gt; Record calls &gt; Auto record calls. Samsung creates Internal storage/Recordings/Call (or Call) after your first recorded call. If "Record calls" is absent in your region firmware, use Optional Microphone Fallback in Settings.</string>
+    <string name="saf_picker_unavailable">System folder picker (Files / DocumentsUI) is unavailable or disabled on this device (%1$s). Re-enable the system "Files" app in Android Settings, or use Microphone Fallback.</string>
     <string name="lock_title">CallVault Locked</string>
     <string name="lock_subtitle">Authenticate with fingerprint or device PIN to access recordings.</string>
     <string name="lock_unlock_btn">Unlock</string>

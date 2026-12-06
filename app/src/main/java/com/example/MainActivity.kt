@@ -20,11 +20,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +49,7 @@ import com.example.data.preferences.AppLanguage
 import com.example.ui.navigation.CallVaultAppNavigation
 import com.example.ui.theme.CallVaultTheme
 import com.example.ui.viewmodel.CallVaultViewModel
+import com.example.utils.Logger
 import java.util.Locale
 
 class MainActivity : FragmentActivity() {
@@ -60,6 +63,7 @@ class MainActivity : FragmentActivity() {
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             var unlocked by remember { mutableStateOf(false) }
+            var pickerErrorMessage by remember { mutableStateOf<String?>(null) }
 
             val baseContext = LocalContext.current
             val localizedContext = remember(baseContext, settings.appLanguage) {
@@ -83,7 +87,11 @@ class MainActivity : FragmentActivity() {
                 contract = ActivityResultContracts.OpenDocumentTree()
             ) { uri ->
                 if (uri != null) {
-                    val name = DocumentFile.fromTreeUri(this, uri)?.name
+                    val name = runCatching {
+                        DocumentFile.fromTreeUri(this@MainActivity, uri)?.name
+                    }.onFailure {
+                        Logger.w("MainActivity", "DocumentFile.fromTreeUri failed", it)
+                    }.getOrNull() ?: uri.lastPathSegment
                     viewModel.linkSafFolder(uri, name)
                 }
             }
@@ -123,9 +131,44 @@ class MainActivity : FragmentActivity() {
                             CallVaultAppNavigation(
                                 viewModel = viewModel,
                                 isExpandedWidth = isExpanded,
-                                onLaunchSafFolderPicker = { folderPickerLauncher.launch(null) },
+                                onLaunchSafFolderPicker = {
+                                    try {
+                                        folderPickerLauncher.launch(null)
+                                    } catch (t: Throwable) {
+                                        Logger.e("MainActivity", "OpenDocumentTree launch failed", t)
+                                        val msg = localizedContext.getString(
+                                            R.string.saf_picker_unavailable,
+                                            t.javaClass.simpleName
+                                        )
+                                        pickerErrorMessage = msg
+                                        viewModel.reportUiError(msg)
+                                    }
+                                },
                                 onLaunchManualImportPicker = {
-                                    manualImportLauncher.launch(arrayOf("audio/*"))
+                                    try {
+                                        manualImportLauncher.launch(arrayOf("audio/*"))
+                                    } catch (t: Throwable) {
+                                        Logger.e("MainActivity", "OpenMultipleDocuments launch failed", t)
+                                        val msg = localizedContext.getString(
+                                            R.string.saf_picker_unavailable,
+                                            t.javaClass.simpleName
+                                        )
+                                        pickerErrorMessage = msg
+                                        viewModel.reportUiError(msg)
+                                    }
+                                }
+                            )
+                        }
+
+                        pickerErrorMessage?.let { err ->
+                            AlertDialog(
+                                onDismissRequest = { pickerErrorMessage = null },
+                                title = { Text(stringResource(R.string.settings_link_folder)) },
+                                text = { Text(err) },
+                                confirmButton = {
+                                    TextButton(onClick = { pickerErrorMessage = null }) {
+                                        Text("OK")
+                                    }
                                 }
                             )
                         }

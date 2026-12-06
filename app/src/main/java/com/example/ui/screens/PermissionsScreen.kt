@@ -95,7 +95,8 @@ fun PermissionsScreen(
                 )
 
                 PermissionWizardCard(
-                    stepTitle = "1. Phone State (READ_PHONE_STATE)",
+                    stepNumber = "1",
+                    stepTitle = "Phone State (READ_PHONE_STATE)",
                     badge = stringResource(R.string.perms_required),
                     description = "Detects IDLE / RINGING / OFFHOOK call transitions once in background without asking per call.",
                     granted = perms?.readPhoneStateGranted == true,
@@ -105,7 +106,8 @@ fun PermissionsScreen(
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     PermissionWizardCard(
-                        stepTitle = "2. Notifications (POST_NOTIFICATIONS)",
+                        stepNumber = "2",
+                        stepTitle = "Notifications (POST_NOTIFICATIONS)",
                         badge = stringResource(R.string.perms_required),
                         description = "Shows transparent active monitoring status and post-call import alerts.",
                         granted = perms?.postNotificationsGranted == true,
@@ -115,16 +117,19 @@ fun PermissionsScreen(
                 }
 
                 PermissionWizardCard(
-                    stepTitle = "3. Samsung / System Recordings Folder (SAF)",
+                    stepNumber = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) "3" else "2",
+                    stepTitle = "Samsung / System Recordings Folder (SAF)",
                     badge = stringResource(R.string.perms_required),
                     description = "Persisted folder access (e.g. Internal storage/Recordings/Call) so CallVault auto-imports system two-way recordings after each call.",
+                    extraHint = stringResource(R.string.perms_samsung_folder_hint),
                     granted = perms?.hasLinkedFolderPermission == true,
                     onAction = onLinkFolder,
                     testTag = "perm_link_folder"
                 )
 
                 PermissionWizardCard(
-                    stepTitle = "4. Microphone (RECORD_AUDIO)",
+                    stepNumber = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) "4" else "3",
+                    stepTitle = "Microphone (RECORD_AUDIO)",
                     badge = stringResource(R.string.perms_optional),
                     description = "Only needed if you turn on Microphone Fallback (records local mic only; off by default).",
                     granted = perms?.recordAudioGranted == true,
@@ -133,7 +138,8 @@ fun PermissionsScreen(
                 )
 
                 PermissionWizardCard(
-                    stepTitle = "5. Contacts Lookup (READ_CONTACTS)",
+                    stepNumber = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) "5" else "4",
+                    stepTitle = "Contacts Lookup (READ_CONTACTS)",
                     badge = stringResource(R.string.perms_optional),
                     description = "Resolves caller display names when imported system recording filenames contain a number.",
                     granted = perms?.readContactsGranted == true,
@@ -142,7 +148,8 @@ fun PermissionsScreen(
                 )
 
                 PermissionWizardCard(
-                    stepTitle = "6. Battery Optimization (One UI)",
+                    stepNumber = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) "6" else "5",
+                    stepTitle = "Battery Optimization (One UI)",
                     badge = stringResource(R.string.perms_optional),
                     description = "Set CallVault to Unrestricted battery usage so Samsung One UI does not kill TelephonyCallback monitoring.",
                     granted = perms?.ignoringBatteryOptimizations == true,
@@ -169,12 +176,14 @@ fun PermissionsScreen(
 
 @Composable
 private fun PermissionWizardCard(
+    stepNumber: String,
     stepTitle: String,
     badge: String,
     description: String,
     granted: Boolean,
     onAction: () -> Unit,
-    testTag: String
+    testTag: String,
+    extraHint: String? = null
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -187,9 +196,20 @@ private fun PermissionWizardCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                ) {
+                    Text(
+                        text = stepNumber,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
                 Text(
                     text = stepTitle,
                     style = MaterialTheme.typography.titleMedium,
@@ -212,6 +232,19 @@ private fun PermissionWizardCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            if (extraHint != null) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                ) {
+                    Text(
+                        text = extraHint,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(10.dp)
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

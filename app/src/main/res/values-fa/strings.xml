@@ -141,6 +141,8 @@
     <string name="perms_optional">اختیاری</string>
     <string name="perms_required">الزامی</string>
     <string name="perms_finish_btn">پایان راه‌اندازی</string>
+    <string name="perms_samsung_folder_hint">راهنمای پیدا کردن پوشه در Galaxy A12: وارد برنامه تلفن (Phone) شوید &gt; سه‌نقطه &gt; تنظیمات &gt; Record calls (ضبط تماس‌ها). پوشه Internal storage/Recordings/Call فقط بعد از فعال کردن ضبط و انجام حداقل یک تماس ساخته می‌شود. اگر گزینه Record calls در رام گوشی شما وجود ندارد، در تنظیمات CallVault گزینه «ضبط پشتیبان میکروفون» را فعال کنید.</string>
+    <string name="saf_picker_unavailable">انتخابگر پوشه سیستم (برنامه Files / DocumentsUI) روی گوشی غیرفعال یا در دسترس نیست (%1$s). برنامه «Files / فایل‌ها» را در تنظیمات اندروید فعال کنید یا از ضبط میکروفون استفاده نمایید.</string>
     <string name="lock_title">CallVault قفل است</string>
     <string name="lock_subtitle">برای دسترسی به فایل‌های ضبط‌شده، اثر انگشت یا رمز گوشی را وارد کنید.</string>
     <string name="lock_unlock_btn">باز کردن قفل</string>

@@ -52,68 +52,73 @@ class RecordingImporter(
 
     suspend fun scanLinkedFolder(): ImportSummary = withContext(Dispatchers.IO) {
         importMutex.withLock {
-            val settings = settingsRepository.getSnapshot()
-            val treeUriStr = settings.linkedFolderUri
-            if (treeUriStr.isNullOrBlank()) {
-                return@withLock ImportSummary(errorMessage = "No recordings folder linked.")
-            }
-
-            val treeUri = runCatching { Uri.parse(treeUriStr) }.getOrNull()
-                ?: return@withLock ImportSummary(errorMessage = "Invalid folder URI.")
-
-            val hasPerm = context.contentResolver.persistedUriPermissions.any {
-                it.uri == treeUri && it.isReadPermission
-            }
-            if (!hasPerm) {
-                return@withLock ImportSummary(errorMessage = "Persisted folder permission missing.")
-            }
-
-            val rootDoc = DocumentFile.fromTreeUri(context, treeUri)
-            if (rootDoc == null || !rootDoc.exists() || !rootDoc.isDirectory) {
-                return@withLock ImportSummary(errorMessage = "Linked folder is unavailable.")
-            }
-
-            var scanned = 0
-            var imported = 0
-            var skipped = 0
-            var failed = 0
-
-            val audioDocs = collectAudioFiles(rootDoc)
-            for (doc in audioDocs) {
-                scanned++
-                val name = doc.name ?: continue
-                val size = doc.length()
-                val lastModified = doc.lastModified()
-
-                if (size <= 0L) {
-                    failed++
-                    continue
-                }
-                if (callRepository.isFileAlreadyImported(name, size, lastModified)) {
-                    skipped++
-                    continue
+            try {
+                val settings = settingsRepository.getSnapshot()
+                val treeUriStr = settings.linkedFolderUri
+                if (treeUriStr.isNullOrBlank()) {
+                    return@withLock ImportSummary(errorMessage = "No recordings folder linked.")
                 }
 
-                val ok = importDocument(
-                    uri = doc.uri,
-                    sourceName = name,
-                    sourceSize = size,
-                    sourceLastModified = lastModified,
-                    exportToMediaStore = settings.exportToMediaStore
+                val treeUri = runCatching { Uri.parse(treeUriStr) }.getOrNull()
+                    ?: return@withLock ImportSummary(errorMessage = "Invalid folder URI.")
+
+                val hasPerm = context.contentResolver.persistedUriPermissions.any {
+                    it.uri == treeUri && it.isReadPermission
+                }
+                if (!hasPerm) {
+                    return@withLock ImportSummary(errorMessage = "Persisted folder permission missing.")
+                }
+
+                val rootDoc = DocumentFile.fromTreeUri(context, treeUri)
+                if (rootDoc == null || !rootDoc.exists() || !rootDoc.isDirectory) {
+                    return@withLock ImportSummary(errorMessage = "Linked folder is unavailable.")
+                }
+
+                var scanned = 0
+                var imported = 0
+                var skipped = 0
+                var failed = 0
+
+                val audioDocs = collectAudioFiles(rootDoc)
+                for (doc in audioDocs) {
+                    scanned++
+                    val name = runCatching { doc.name }.getOrNull() ?: continue
+                    val size = runCatching { doc.length() }.getOrDefault(0L)
+                    val lastModified = runCatching { doc.lastModified() }.getOrDefault(0L)
+
+                    if (size <= 0L) {
+                        failed++
+                        continue
+                    }
+                    if (callRepository.isFileAlreadyImported(name, size, lastModified)) {
+                        skipped++
+                        continue
+                    }
+
+                    val ok = importDocument(
+                        uri = doc.uri,
+                        sourceName = name,
+                        sourceSize = size,
+                        sourceLastModified = lastModified,
+                        exportToMediaStore = settings.exportToMediaStore
+                    )
+                    if (ok) imported++ else failed++
+                }
+
+                if (imported > 0) {
+                    Logger.i("RecordingImporter", "Folder scan imported=$imported, skipped=$skipped, failed=$failed")
+                }
+
+                ImportSummary(
+                    scannedCount = scanned,
+                    importedCount = imported,
+                    skippedDuplicateCount = skipped,
+                    failedCount = failed
                 )
-                if (ok) imported++ else failed++
+            } catch (t: Throwable) {
+                Logger.e("RecordingImporter", "Folder scan failed", t)
+                ImportSummary(errorMessage = t.message ?: t.javaClass.simpleName)
             }
-
-            if (imported > 0) {
-                Logger.i("RecordingImporter", "Folder scan imported=$imported, skipped=$skipped, failed=$failed")
-            }
-
-            ImportSummary(
-                scannedCount = scanned,
-                importedCount = imported,
-                skippedDuplicateCount = skipped,
-                failedCount = failed
-            )
         }
     }
 

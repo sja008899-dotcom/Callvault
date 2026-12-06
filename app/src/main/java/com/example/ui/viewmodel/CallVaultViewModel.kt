@@ -180,6 +180,11 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
         _lastImportSummary.value = null
     }
 
+    fun reportUiError(message: String) {
+        _statusBanner.value = message
+        refreshLogs()
+    }
+
     fun acceptConsent() {
         viewModelScope.launch {
             container.settingsRepository.setConsentAccepted(true)
@@ -363,11 +368,21 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun openAppSettings() {
-        app.startActivity(container.permissionManager.buildAppSettingsIntent())
+        runCatching {
+            app.startActivity(container.permissionManager.buildAppSettingsIntent())
+        }.onFailure {
+            Logger.w("CallVaultViewModel", "Failed opening app settings", it)
+            _statusBanner.value = "Unable to open App Settings (${it.javaClass.simpleName})."
+        }
     }
 
     fun openBatterySettings() {
-        app.startActivity(container.permissionManager.buildBatteryOptimizationSettingsIntent())
+        runCatching {
+            app.startActivity(container.permissionManager.buildBatteryOptimizationSettingsIntent())
+        }.onFailure {
+            Logger.w("CallVaultViewModel", "Failed opening battery settings, falling back to app settings", it)
+            openAppSettings()
+        }
     }
 
     val privilegedUnavailableReason: String
