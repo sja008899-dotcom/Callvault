@@ -64,7 +64,19 @@ android {
     compose = true
     buildConfig = true
   }
-  testOptions { unitTests { isIncludeAndroidResources = true } }
+  testOptions {
+    unitTests {
+      isIncludeAndroidResources = true
+      all { testTask ->
+        System.getProperty("robolectric.offline")?.let {
+          testTask.systemProperty("robolectric.offline", it)
+        }
+        System.getProperty("robolectric.dependency.repo.url")?.let {
+          testTask.systemProperty("robolectric.dependency.repo.url", it)
+        }
+      }
+    }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true

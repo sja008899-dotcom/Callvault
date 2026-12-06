@@ -51,8 +51,29 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon --console=plain -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8"
 
+      - name: Pre-fetch Robolectric SDK 36 runtime
+        run: |
+          VER="16-robolectric-13921718-i7"
+          REL="org/robolectric/android-all-instrumented/$VER"
+          DEST="$HOME/.m2/repository/$REL"
+          mkdir -p "$DEST"
+          for FILE in \
+            "android-all-instrumented-$VER.pom" \
+            "android-all-instrumented-$VER.pom.sha512" \
+            "android-all-instrumented-$VER.jar" \
+            "android-all-instrumented-$VER.jar.sha512"; do
+            if [ ! -s "$DEST/$FILE" ]; then
+              (curl -fSL --retry 5 --retry-delay 3 --connect-timeout 30 \
+                "https://maven-central.storage-download.googleapis.com/maven2/$REL/$FILE" \
+                -o "$DEST/$FILE.tmp" || \
+              curl -fSL --retry 5 --retry-delay 3 --connect-timeout 30 \
+                "https://repo1.maven.org/maven2/$REL/$FILE" \
+                -o "$DEST/$FILE.tmp") && mv "$DEST/$FILE.tmp" "$DEST/$FILE"
+            fi
+          done
+
       - name: Run Unit Tests
-        run: ./gradlew testDebugUnitTest --no-daemon --console=plain -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8"
+        run: ./gradlew testDebugUnitTest -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2 --no-daemon --console=plain -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8"
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v5
