@@ -15,9 +15,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -100,7 +100,7 @@ fun RecordingDetailScreen(
                             modifier = Modifier.testTag("detail_delete_button")
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.DeleteOutline,
+                                imageVector = Icons.Filled.Delete,
                                 contentDescription = stringResource(R.string.action_delete),
                                 tint = MaterialTheme.colorScheme.error
                             )
@@ -156,7 +156,7 @@ fun RecordingDetailScreen(
                                 verticalAlignment = Alignment.Top
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.WarningAmber,
+                                    imageVector = Icons.Filled.Warning,
                                     contentDescription = null,
                                     tint = VaultAmber400
                                 )

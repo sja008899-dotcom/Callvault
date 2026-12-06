@@ -15,12 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryAlert
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.LinkOff
-import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -110,7 +106,7 @@ fun SettingsScreen(
                                 .testTag("settings_link_folder_button"),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(painterResource(R.drawable.ic_folder_open), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.size(6.dp))
                             Text(stringResource(R.string.settings_link_folder), maxLines = 1)
                         }
@@ -120,7 +116,7 @@ fun SettingsScreen(
                                 onClick = onUnlinkFolder,
                                 shape = RoundedCornerShape(12.dp)
                             ) {
-                                Icon(Icons.Filled.LinkOff, contentDescription = "Unlink folder", modifier = Modifier.size(18.dp))
+                                Icon(painterResource(R.drawable.ic_link_off), contentDescription = "Unlink folder", modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -244,7 +240,7 @@ fun SettingsScreen(
                                 .weight(1f)
                                 .testTag("settings_open_perms_button")
                         ) {
-                            Icon(Icons.Filled.Security, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(painterResource(R.drawable.ic_shield), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.size(6.dp))
                             Text(stringResource(R.string.settings_permissions_wizard), maxLines = 1)
                         }
@@ -252,7 +248,7 @@ fun SettingsScreen(
                             onClick = onViewDisclosure,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Filled.Gavel, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(painterResource(R.drawable.ic_shield), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.size(6.dp))
                             Text(stringResource(R.string.settings_view_disclosure), maxLines = 1)
                         }
@@ -262,7 +258,7 @@ fun SettingsScreen(
                         onClick = onOpenBatterySettings,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Filled.BatteryAlert, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(painterResource(R.drawable.ic_battery_alert), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.size(6.dp))
                         Text(stringResource(R.string.settings_battery_guidance))
                     }
@@ -301,7 +297,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.End
                     ) {
                         TextButton(onClick = onClearLogs) {
-                            Icon(Icons.Filled.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.size(6.dp))
                             Text(stringResource(R.string.settings_clear_logs))
                         }

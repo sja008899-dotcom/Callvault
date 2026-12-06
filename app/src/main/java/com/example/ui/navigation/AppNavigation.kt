@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -21,8 +19,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -83,10 +84,16 @@ fun CallVaultAppNavigation(
         currentDestination?.hasRoute<RecordingsRoute>() == true ||
         currentDestination?.hasRoute<SettingsRoute>() == true
 
-    val navItems = listOf(
-        Triple(HomeRoute, stringResource(R.string.nav_home), Icons.Filled.Home to Icons.Outlined.Home),
-        Triple(RecordingsRoute, stringResource(R.string.nav_recordings), Icons.Filled.LibraryMusic to Icons.Outlined.LibraryMusic),
-        Triple(SettingsRoute, stringResource(R.string.nav_settings), Icons.Filled.Settings to Icons.Outlined.Settings)
+    val homeFilled = rememberVectorPainter(Icons.Filled.Home)
+    val homeOutlined = rememberVectorPainter(Icons.Outlined.Home)
+    val audioIcon = painterResource(R.drawable.ic_audio_file)
+    val settingsFilled = rememberVectorPainter(Icons.Filled.Settings)
+    val settingsOutlined = rememberVectorPainter(Icons.Outlined.Settings)
+
+    val navItems: List<Triple<Any, String, Pair<Painter, Painter>>> = listOf(
+        Triple(HomeRoute, stringResource(R.string.nav_home), homeFilled to homeOutlined),
+        Triple(RecordingsRoute, stringResource(R.string.nav_recordings), audioIcon to audioIcon),
+        Triple(SettingsRoute, stringResource(R.string.nav_settings), settingsFilled to settingsOutlined)
     )
 
     val navigateTopLevel: (Any) -> Unit = { route ->
@@ -116,7 +123,7 @@ fun CallVaultAppNavigation(
                             onClick = { navigateTopLevel(route) },
                             icon = {
                                 Icon(
-                                    imageVector = if (selected) icons.first else icons.second,
+                                    painter = if (selected) icons.first else icons.second,
                                     contentDescription = label
                                 )
                             },
@@ -147,7 +154,7 @@ fun CallVaultAppNavigation(
                             onClick = { navigateTopLevel(route) },
                             icon = {
                                 Icon(
-                                    imageVector = if (selected) icons.first else icons.second,
+                                    painter = if (selected) icons.first else icons.second,
                                     contentDescription = label
                                 )
                             },

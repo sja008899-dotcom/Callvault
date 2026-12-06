@@ -11,10 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Forward10
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,10 +32,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import com.example.R
 import com.example.utils.DateUtils
 import kotlinx.coroutines.delay
 import java.io.File
@@ -146,7 +145,7 @@ fun AudioPlayer(
                         .testTag("player_replay_10")
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Replay10,
+                        painter = painterResource(R.drawable.ic_replay_10),
                         contentDescription = "Replay 10 seconds"
                     )
                 }
@@ -164,11 +163,19 @@ fun AudioPlayer(
                         .size(56.dp)
                         .testTag("player_play_pause")
                 ) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause" else "Play",
-                        modifier = Modifier.size(30.dp)
-                    )
+                    if (isPlaying) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_pause),
+                            contentDescription = "Pause",
+                            modifier = Modifier.size(30.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.PlayArrow,
+                            contentDescription = "Play",
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
                 }
 
                 IconButton(
@@ -182,7 +189,7 @@ fun AudioPlayer(
                         .testTag("player_forward_10")
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Forward10,
+                        painter = painterResource(R.drawable.ic_forward_10),
                         contentDescription = "Forward 10 seconds"
                     )
                 }

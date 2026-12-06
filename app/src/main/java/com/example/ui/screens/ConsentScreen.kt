@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
@@ -31,7 +30,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -80,19 +81,19 @@ fun ConsentScreen(
                 )
 
                 DisclosurePointCard(
-                    icon = Icons.Filled.Gavel,
+                    painter = painterResource(R.drawable.ic_shield),
                     title = stringResource(R.string.consent_point_legal_title),
                     body = stringResource(R.string.consent_point_legal_body)
                 )
 
                 DisclosurePointCard(
-                    icon = Icons.Filled.Info,
+                    painter = rememberVectorPainter(Icons.Filled.Info),
                     title = stringResource(R.string.consent_point_reality_title),
                     body = stringResource(R.string.consent_point_reality_body)
                 )
 
                 DisclosurePointCard(
-                    icon = Icons.Filled.Lock,
+                    painter = rememberVectorPainter(Icons.Filled.Lock),
                     title = stringResource(R.string.consent_point_offline_title),
                     body = stringResource(R.string.consent_point_offline_body)
                 )
@@ -119,7 +120,7 @@ fun ConsentScreen(
 
 @Composable
 private fun DisclosurePointCard(
-    icon: ImageVector,
+    painter: Painter,
     title: String,
     body: String
 ) {
@@ -136,7 +137,7 @@ private fun DisclosurePointCard(
             verticalAlignment = Alignment.Top
         ) {
             Icon(
-                imageVector = icon,
+                painter = painter,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)

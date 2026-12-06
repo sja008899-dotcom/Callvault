@@ -10,10 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CallMade
-import androidx.compose.material.icons.automirrored.filled.CallMissed
-import androidx.compose.material.icons.automirrored.filled.CallReceived
-import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
@@ -28,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,11 +51,11 @@ fun RecordingCard(
             CallDirection.UNKNOWN -> stringResource(R.string.tab_unknown)
         }
 
-    val directionIcon = when {
-        call.recordingStatus == RecordingStatus.MISSED_OR_REJECTED -> Icons.AutoMirrored.Filled.CallMissed
-        call.direction == CallDirection.INCOMING -> Icons.AutoMirrored.Filled.CallReceived
-        call.direction == CallDirection.OUTGOING -> Icons.AutoMirrored.Filled.CallMade
-        else -> Icons.Filled.Phone
+    val directionPainterRes = when {
+        call.recordingStatus == RecordingStatus.MISSED_OR_REJECTED -> R.drawable.ic_call_missed
+        call.direction == CallDirection.INCOMING -> R.drawable.ic_call_received
+        call.direction == CallDirection.OUTGOING -> R.drawable.ic_call_made
+        else -> null
     }
 
     Card(
@@ -82,16 +80,26 @@ fun RecordingCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(
-                        imageVector = directionIcon,
-                        contentDescription = call.direction.name,
-                        tint = if (call.recordingStatus == RecordingStatus.MISSED_OR_REJECTED) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        },
-                        modifier = Modifier.size(22.dp)
-                    )
+                    val iconTint = if (call.recordingStatus == RecordingStatus.MISSED_OR_REJECTED) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    }
+                    if (directionPainterRes != null) {
+                        Icon(
+                            painter = painterResource(directionPainterRes),
+                            contentDescription = call.direction.name,
+                            tint = iconTint,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.Phone,
+                            contentDescription = call.direction.name,
+                            tint = iconTint,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = title,
@@ -154,7 +162,7 @@ fun RecordingCard(
                                     .testTag("delete_call_${call.id}")
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.DeleteOutline,
+                                    imageVector = Icons.Filled.Delete,
                                     contentDescription = stringResource(R.string.action_delete),
                                     tint = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.size(20.dp)

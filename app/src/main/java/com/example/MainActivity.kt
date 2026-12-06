@@ -216,7 +216,7 @@ class MainActivity : FragmentActivity() {
 
     private fun createLocalizedContext(base: Context, language: AppLanguage): Context {
         val locale = when (language) {
-            AppLanguage.PERSIAN -> Locale("fa")
+            AppLanguage.PERSIAN -> Locale.forLanguageTag("fa")
             AppLanguage.ENGLISH -> Locale.ENGLISH
             AppLanguage.SYSTEM -> return base
         }

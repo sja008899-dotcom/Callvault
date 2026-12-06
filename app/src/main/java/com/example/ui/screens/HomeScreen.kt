@@ -16,12 +16,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -177,13 +175,15 @@ fun HomeScreen(
                                         modifier = Modifier.size(18.dp),
                                         strokeWidth = 2.dp
                                     )
+                                } else if (uiState.capabilityReport?.linkedSystemRecorderFolder == true) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Refresh,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
                                 } else {
                                     Icon(
-                                        imageVector = if (uiState.capabilityReport?.linkedSystemRecorderFolder == true) {
-                                            Icons.Filled.Refresh
-                                        } else {
-                                            Icons.Filled.FolderOpen
-                                        },
+                                        painter = painterResource(R.drawable.ic_folder_open),
                                         contentDescription = null,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -206,7 +206,7 @@ fun HomeScreen(
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.AudioFile,
+                                    painter = painterResource(R.drawable.ic_audio_file),
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -265,7 +265,7 @@ fun HomeScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.Security,
+                                    painter = painterResource(R.drawable.ic_shield),
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary
                                 )
@@ -341,7 +341,7 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.WarningAmber,
+                            imageVector = Icons.Filled.Warning,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(32.dp)

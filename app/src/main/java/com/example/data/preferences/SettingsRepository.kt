@@ -33,7 +33,9 @@ data class UserSettings(
     val appLockEnabled: Boolean = false,
     val consentAccepted: Boolean = false,
     val setupWizardCompleted: Boolean = false,
-    val appLanguage: AppLanguage = AppLanguage.SYSTEM
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
+    val autoMonitorUserDisabled: Boolean = false,
+    val micFallbackUserDisabled: Boolean = false
 )
 
 class SettingsRepository(private val context: Context) {
@@ -51,6 +53,8 @@ class SettingsRepository(private val context: Context) {
         val CONSENT_ACCEPTED = booleanPreferencesKey("consent_accepted")
         val SETUP_COMPLETED = booleanPreferencesKey("setup_wizard_completed")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
+        val AUTO_MONITOR_USER_DISABLED = booleanPreferencesKey("auto_monitor_user_disabled")
+        val MIC_FALLBACK_USER_DISABLED = booleanPreferencesKey("mic_fallback_user_disabled")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
@@ -70,7 +74,9 @@ class SettingsRepository(private val context: Context) {
             setupWizardCompleted = prefs[Keys.SETUP_COMPLETED] ?: false,
             appLanguage = prefs[Keys.APP_LANGUAGE]?.let {
                 runCatching { AppLanguage.valueOf(it) }.getOrNull()
-            } ?: AppLanguage.SYSTEM
+            } ?: AppLanguage.SYSTEM,
+            autoMonitorUserDisabled = prefs[Keys.AUTO_MONITOR_USER_DISABLED] ?: false,
+            micFallbackUserDisabled = prefs[Keys.MIC_FALLBACK_USER_DISABLED] ?: false
         )
     }
 
@@ -80,12 +86,20 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[Keys.AUTO_MONITOR] = enabled }
     }
 
+    suspend fun setAutoMonitorUserDisabled(disabled: Boolean) {
+        context.dataStore.edit { it[Keys.AUTO_MONITOR_USER_DISABLED] = disabled }
+    }
+
     suspend fun setAutoImportEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.AUTO_IMPORT] = enabled }
     }
 
     suspend fun setMicFallbackEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.MIC_FALLBACK] = enabled }
+    }
+
+    suspend fun setMicFallbackUserDisabled(disabled: Boolean) {
+        context.dataStore.edit { it[Keys.MIC_FALLBACK_USER_DISABLED] = disabled }
     }
 
     suspend fun setExportToMediaStore(enabled: Boolean) {

@@ -149,10 +149,8 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
         refreshCapabilityReport()
         refreshLogs()
         viewModelScope.launch {
+            autoConfigureRecordingIfReady()
             val snap = container.settingsRepository.getSnapshot()
-            if (snap.consentAccepted && snap.autoMonitorEnabled && container.permissionManager.isPhoneStateGranted()) {
-                CallMonitorService.start(app)
-            }
             if (snap.autoImportEnabled && container.nativeSystemProvider.isLinkedAndReady()) {
                 scanLinkedFolderNow()
             }
@@ -164,6 +162,34 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun refreshCapabilityReport() {
         _capabilityRefreshTick.value++
+        viewModelScope.launch {
+            autoConfigureRecordingIfReady()
+        }
+    }
+
+    private suspend fun autoConfigureRecordingIfReady() {
+        val snap = container.settingsRepository.getSnapshot()
+        if (!snap.consentAccepted) return
+
+        val phoneGranted = container.permissionManager.isPhoneStateGranted()
+        val micGranted = container.permissionManager.isRecordAudioGranted()
+
+        if (phoneGranted && !snap.autoMonitorEnabled && !snap.autoMonitorUserDisabled) {
+            container.settingsRepository.setAutoMonitorEnabled(true)
+            val res = CallMonitorService.start(app)
+            if (res.isSuccess) {
+                Logger.i("CallVaultViewModel", "Auto-enabled call monitoring service")
+            } else {
+                Logger.w("CallVaultViewModel", "Auto-start CallMonitorService blocked", res.exceptionOrNull())
+            }
+        } else if (snap.autoMonitorEnabled && phoneGranted && !CallMonitorService.isMonitoring.value) {
+            CallMonitorService.start(app)
+        }
+
+        if (micGranted && !snap.micFallbackEnabled && !snap.micFallbackUserDisabled) {
+            container.settingsRepository.setMicFallbackEnabled(true)
+            Logger.i("CallVaultViewModel", "Auto-enabled MICROPHONE_ONLY automatic recording for calls")
+        }
     }
 
     fun refreshLogs() {
@@ -188,6 +214,7 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
     fun acceptConsent() {
         viewModelScope.launch {
             container.settingsRepository.setConsentAccepted(true)
+            autoConfigureRecordingIfReady()
         }
     }
 
@@ -200,7 +227,8 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
     fun completeSetupWizard() {
         viewModelScope.launch {
             container.settingsRepository.setSetupWizardCompleted(true)
-            refreshCapabilityReport()
+            autoConfigureRecordingIfReady()
+            _capabilityRefreshTick.value++
         }
     }
 
@@ -210,6 +238,7 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
                 _statusBanner.value = "Grant READ_PHONE_STATE in Permissions first."
                 return@launch
             }
+            container.settingsRepository.setAutoMonitorUserDisabled(!enabled)
             container.settingsRepository.setAutoMonitorEnabled(enabled)
             if (enabled) {
                 val res = CallMonitorService.start(app)
@@ -230,8 +259,9 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun setMicFallbackEnabled(enabled: Boolean) {
         viewModelScope.launch {
+            container.settingsRepository.setMicFallbackUserDisabled(!enabled)
             container.settingsRepository.setMicFallbackEnabled(enabled)
-            refreshCapabilityReport()
+            _capabilityRefreshTick.value++
         }
     }
 
