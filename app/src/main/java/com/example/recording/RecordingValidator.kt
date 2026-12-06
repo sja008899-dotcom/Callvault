@@ -74,7 +74,7 @@ class RecordingValidator {
             rmsAmplitude = rms,
             isPureSilence = pureSilence,
             failureReason = if (pureSilence) {
-                "Decoded audio appears to be pure silence (RMS=${"%.1f".format(rms)})."
+                "Decoded audio is silent (RMS=${"%.1f".format(rms)}): Android 12 or device audio HAL muted microphone input during cellular call."
             } else {
                 null
             }

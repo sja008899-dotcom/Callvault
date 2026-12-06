@@ -3,6 +3,7 @@ package com.example.recording
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.media.MediaRecorder
 import androidx.core.content.ContextCompat
 import com.example.data.database.AudioSourceLabel
@@ -15,7 +16,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Optional microphone fallback provider (OFF by default).
+ * Optional microphone fallback provider.
  * Uses MediaRecorder with AudioSource.MIC only (no speakerphone forcing, no routing hacks).
  * Every resulting file MUST be labeled MICROPHONE_ONLY.
  */
@@ -59,6 +60,10 @@ class MicrophoneFallbackProvider(
                 return@withLock Result.failure(SecurityException("RECORD_AUDIO permission denied"))
             }
 
+            val audioMgr = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            val audioMode = audioMgr?.mode ?: -1
+            val isMicMuted = audioMgr?.isMicrophoneMute ?: false
+
             val recorder = MediaRecorder(context)
             try {
                 targetFile.parentFile?.let { if (!it.exists()) it.mkdirs() }
@@ -75,7 +80,10 @@ class MicrophoneFallbackProvider(
                 }
                 mediaRecorder = recorder
                 activeFile = targetFile
-                Logger.i("MicrophoneFallbackProvider", "Started MIC recording for ${session.id}")
+                Logger.i(
+                    "MicrophoneFallbackProvider",
+                    "Started MIC recording for ${session.id} (audioMode=$audioMode, muted=$isMicMuted)"
+                )
                 Result.success(Unit)
             } catch (t: Throwable) {
                 Logger.e("MicrophoneFallbackProvider", "Failed to start MediaRecorder", t)

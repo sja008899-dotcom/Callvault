@@ -2,6 +2,7 @@ package com.example.service
 
 import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -19,6 +20,7 @@ import com.example.data.database.CallDirection
 import com.example.data.database.CallEntity
 import com.example.data.database.RecordingStatus
 import com.example.recording.PolicyDecision
+import com.example.recording.RecordingOutcome
 import com.example.telephony.CallSession
 import com.example.telephony.CallStateListener
 import com.example.telephony.CallTransitionEvent
@@ -39,6 +41,7 @@ class CallMonitorService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var callStateListener: CallStateListener? = null
     private var activeMicSessionId: String? = null
+    private var activeMicInMonitorService: Boolean = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -135,35 +138,55 @@ class CallMonitorService : Service() {
         if (settings.micFallbackEnabled) {
             when (val decision = container.recordingPolicy.evaluateMicFallback(settings, report)) {
                 is PolicyDecision.Allowed -> {
-                    val startRes = RecordingService.startMicRecording(
-                        context = this,
-                        sessionId = session.id,
-                        startTime = session.startTime,
-                        direction = session.direction
-                    )
-                    if (startRes.isSuccess) {
-                        activeMicSessionId = session.id
-                    } else {
-                        val err = startRes.exceptionOrNull()?.message
-                            ?: "Background microphone FGS start blocked by Android 12+"
-                        container.callRepository.upsertCall(
-                            CallEntity(
-                                sessionId = session.id,
-                                direction = session.direction,
-                                startTime = session.startTime,
-                                audioFormat = "m4a",
-                                audioSource = AudioSourceLabel.MICROPHONE_ONLY,
-                                recordingStatus = RecordingStatus.FAILED,
-                                isTwoWayVerified = false,
-                                userConfirmedTwoWay = false,
-                                errorDetails = err
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        // On Android 12/13 (API 31-33), record inside CallMonitorService which was started
+                        // while MainActivity was visible so Android preserves while-in-use microphone access.
+                        updateMonitorNotification(getString(R.string.notif_recording_mic_active))
+                        val directRes = container.recordingController.startForSession(session, settings)
+                        if (directRes.isSuccess) {
+                            activeMicSessionId = session.id
+                            activeMicInMonitorService = true
+                        } else {
+                            updateMonitorNotification(getString(R.string.notif_monitor_body))
+                            val err = directRes.exceptionOrNull()?.message ?: "Unable to start microphone"
+                            RecordingService.postAlert(
+                                this,
+                                getString(R.string.notif_recording_failed_title),
+                                err
                             )
+                        }
+                    } else {
+                        val startRes = RecordingService.startMicRecording(
+                            context = this,
+                            sessionId = session.id,
+                            startTime = session.startTime,
+                            direction = session.direction
                         )
-                        RecordingService.postAlert(
-                            this,
-                            getString(R.string.notif_blocked_title),
-                            err
-                        )
+                        if (startRes.isSuccess) {
+                            activeMicSessionId = session.id
+                            activeMicInMonitorService = false
+                        } else {
+                            val err = startRes.exceptionOrNull()?.message
+                                ?: "Background microphone FGS start blocked by Android 14+"
+                            container.callRepository.upsertCall(
+                                CallEntity(
+                                    sessionId = session.id,
+                                    direction = session.direction,
+                                    startTime = session.startTime,
+                                    audioFormat = "m4a",
+                                    audioSource = AudioSourceLabel.MICROPHONE_ONLY,
+                                    recordingStatus = RecordingStatus.FAILED,
+                                    isTwoWayVerified = false,
+                                    userConfirmedTwoWay = false,
+                                    errorDetails = err
+                                )
+                            )
+                            RecordingService.postAlert(
+                                this,
+                                getString(R.string.notif_blocked_title),
+                                err
+                            )
+                        }
                     }
                 }
 
@@ -211,13 +234,34 @@ class CallMonitorService : Service() {
 
         if (activeMicSessionId == session.id) {
             activeMicSessionId = null
-            RecordingService.stopMicRecording(
-                context = this,
-                sessionId = session.id,
-                startTime = session.startTime,
-                endTime = session.endTime ?: System.currentTimeMillis(),
-                direction = session.direction
-            )
+            if (activeMicInMonitorService) {
+                activeMicInMonitorService = false
+                when (val outcome = container.recordingController.stopForSession(session, settings.exportToMediaStore)) {
+                    is RecordingOutcome.Success -> {
+                        RecordingService.postAlert(
+                            this,
+                            getString(R.string.notif_mic_saved_title),
+                            getString(R.string.notif_mic_saved_body)
+                        )
+                    }
+                    is RecordingOutcome.Failure -> {
+                        RecordingService.postAlert(
+                            this,
+                            getString(R.string.notif_recording_failed_title),
+                            outcome.reason
+                        )
+                    }
+                }
+                updateMonitorNotification(getString(R.string.notif_monitor_body))
+            } else {
+                RecordingService.stopMicRecording(
+                    context = this,
+                    sessionId = session.id,
+                    startTime = session.startTime,
+                    endTime = session.endTime ?: System.currentTimeMillis(),
+                    direction = session.direction
+                )
+            }
         } else {
             val existing = container.callRepository.getCallBySessionId(session.id)
             if (existing != null && existing.recordingStatus == RecordingStatus.RECORDING_ACTIVE) {
@@ -283,26 +327,45 @@ class CallMonitorService : Service() {
 
     override fun onDestroy() {
         unregisterListener()
+        if (activeMicInMonitorService) {
+            activeMicInMonitorService = false
+            val container = (application as? CallVaultApplication)?.container
+            if (container != null) {
+                CoroutineScope(Dispatchers.IO).launch {
+                    container.recordingController.forceCleanup()
+                }
+            }
+        }
         _isMonitoring.value = false
         serviceScope.cancel()
         super.onDestroy()
     }
 
-    private fun promoteToForeground(): Boolean {
+    private fun buildMonitorNotification(bodyText: String): Notification {
         val openAppIntent = PendingIntent.getActivity(
             this,
             0,
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val notification: Notification = NotificationCompat.Builder(this, NotificationChannels.CHANNEL_MONITORING)
+        return NotificationCompat.Builder(this, NotificationChannels.CHANNEL_MONITORING)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(getString(R.string.notif_monitor_title))
-            .setContentText(getString(R.string.notif_monitor_body))
+            .setContentText(bodyText)
             .setOngoing(true)
             .setContentIntent(openAppIntent)
             .build()
+    }
 
+    private fun updateMonitorNotification(bodyText: String) {
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        runCatching {
+            nm.notify(NotificationChannels.NOTIF_ID_MONITOR, buildMonitorNotification(bodyText))
+        }
+    }
+
+    private fun promoteToForeground(): Boolean {
+        val notification = buildMonitorNotification(getString(R.string.notif_monitor_body))
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startForeground(

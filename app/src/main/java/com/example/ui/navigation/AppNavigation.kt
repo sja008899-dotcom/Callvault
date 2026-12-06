@@ -243,6 +243,7 @@ fun CallVaultAppNavigation(
                             privilegedStubReason = viewModel.privilegedUnavailableReason,
                             onLinkFolder = onLaunchSafFolderPicker,
                             onUnlinkFolder = { viewModel.unlinkSafFolder() },
+                            onToggleAutoMonitor = { viewModel.setAutoMonitorEnabled(it) },
                             onToggleAutoImport = { viewModel.setAutoImportEnabled(it) },
                             onToggleExportMediaStore = { viewModel.setExportToMediaStore(it) },
                             onToggleMicFallback = { viewModel.setMicFallbackEnabled(it) },

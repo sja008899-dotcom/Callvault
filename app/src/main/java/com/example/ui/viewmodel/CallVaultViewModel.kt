@@ -131,7 +131,7 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
             settings = currentSettings,
             capabilityReport = report,
             isMonitorRunning = svc.monitoring,
-            isMicRecordingActive = svc.micActive,
+            isMicRecordingActive = svc.micActive || svc.ctrlState == RecordingControllerState.RECORDING,
             activeCallSession = svc.activeSession,
             recordingControllerState = svc.ctrlState,
             totalCalls = stats.totalCalls,
@@ -188,6 +188,9 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
 
         if (micGranted && !snap.micFallbackEnabled && !snap.micFallbackUserDisabled) {
             container.settingsRepository.setMicFallbackEnabled(true)
+            if (phoneGranted) {
+                CallMonitorService.start(app)
+            }
             Logger.i("CallVaultViewModel", "Auto-enabled MICROPHONE_ONLY automatic recording for calls")
         }
     }

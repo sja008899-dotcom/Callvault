@@ -49,6 +49,7 @@ fun SettingsScreen(
     privilegedStubReason: String,
     onLinkFolder: () -> Unit,
     onUnlinkFolder: () -> Unit,
+    onToggleAutoMonitor: (Boolean) -> Unit,
     onToggleAutoImport: (Boolean) -> Unit,
     onToggleExportMediaStore: (Boolean) -> Unit,
     onToggleMicFallback: (Boolean) -> Unit,
@@ -79,6 +80,24 @@ fun SettingsScreen(
                     text = stringResource(R.string.settings_title),
                     style = MaterialTheme.typography.headlineMedium
                 )
+
+                // Auto Call Monitoring & Recording Controls
+                SectionCard(title = stringResource(R.string.home_monitor_toggle)) {
+                    ToggleRow(
+                        label = stringResource(R.string.home_monitor_toggle),
+                        checked = settings.autoMonitorEnabled,
+                        onCheckedChange = onToggleAutoMonitor,
+                        testTag = "settings_auto_monitor_switch"
+                    )
+                    OutlinedButton(
+                        onClick = onOpenPermissionsWizard,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(painterResource(R.drawable.ic_shield), contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.size(6.dp))
+                        Text(stringResource(R.string.settings_permissions_wizard))
+                    }
+                }
 
                 // Samsung System Recorder Import
                 SectionCard(title = stringResource(R.string.settings_section_import)) {
