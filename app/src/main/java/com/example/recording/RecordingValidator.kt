@@ -8,6 +8,8 @@ import com.example.utils.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.sqrt
 
@@ -40,6 +42,10 @@ class RecordingValidator {
                 isPureSilence = true,
                 failureReason = "File smaller than threshold ($size bytes)."
             )
+        }
+
+        if (file.extension.equals("wav", ignoreCase = true)) {
+            return@withContext validateWav(file, size)
         }
 
         val durationSeconds = readDurationSeconds(file)
@@ -79,6 +85,102 @@ class RecordingValidator {
                 null
             }
         )
+    }
+
+    private fun validateWav(file: File, size: Long): ValidationResult {
+        return try {
+            RandomAccessFile(file, "r").use { raf ->
+                if (size < 44L) {
+                    return ValidationResult(false, size, 0L, 0.0, true, "Incomplete WAV header.")
+                }
+                val riff = ByteArray(12)
+                raf.readFully(riff)
+                val riffTag = String(riff, 0, 4, Charsets.US_ASCII)
+                val waveTag = String(riff, 8, 4, Charsets.US_ASCII)
+                if (riffTag != "RIFF" || waveTag != "WAVE") {
+                    return ValidationResult(false, size, 0L, 0.0, true, "Invalid WAV container.")
+                }
+
+                var byteRate = 0
+                var bitsPerSample = 16
+                var dataOffset = -1L
+                var dataSize = 0L
+
+                val chunkHeader = ByteArray(8)
+                while (raf.filePointer + 8 <= size) {
+                    raf.readFully(chunkHeader)
+                    val id = String(chunkHeader, 0, 4, Charsets.US_ASCII)
+                    val chunkLen = ByteBuffer.wrap(chunkHeader, 4, 4)
+                        .order(ByteOrder.LITTLE_ENDIAN)
+                        .int.toLong() and 0xFFFFFFFFL
+                    val chunkStart = raf.filePointer
+
+                    if (id == "fmt " && chunkLen >= 16L) {
+                        val fmt = ByteArray(16)
+                        raf.readFully(fmt)
+                        val bb = ByteBuffer.wrap(fmt).order(ByteOrder.LITTLE_ENDIAN)
+                        bb.short // audioFormat
+                        bb.short // channels
+                        bb.int   // sampleRate
+                        byteRate = bb.int
+                        bb.short // blockAlign
+                        bitsPerSample = bb.short.toInt() and 0xFFFF
+                    } else if (id == "data") {
+                        dataOffset = chunkStart
+                        dataSize = minOf(chunkLen, size - chunkStart)
+                        break
+                    }
+                    val nextPos = chunkStart + chunkLen + (chunkLen % 2L)
+                    if (nextPos > size || nextPos <= chunkStart) break
+                    raf.seek(nextPos)
+                }
+
+                if (dataOffset < 0L || dataSize <= 0L || bitsPerSample != 16) {
+                    return ValidationResult(false, size, 0L, 0.0, true, "WAV audio data chunk is empty or unsupported.")
+                }
+
+                val durationSeconds = if (byteRate > 0) {
+                    val ms = (dataSize * 1000L) / byteRate.toLong()
+                    (ms / 1000L).coerceAtLeast(if (ms > 0L) 1L else 0L)
+                } else {
+                    readDurationSeconds(file)
+                }
+
+                if (durationSeconds <= 0L) {
+                    return ValidationResult(false, size, 0L, 0.0, true, "WAV duration is 0s.")
+                }
+
+                raf.seek(dataOffset)
+                val maxBytes = minOf(dataSize, 320_000L).toInt()
+                val buf = ByteArray(maxBytes)
+                raf.readFully(buf)
+                val shortBuf = ByteBuffer.wrap(buf).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+                var sumSquares = 0.0
+                var count = 0L
+                while (shortBuf.hasRemaining()) {
+                    val s = shortBuf.get().toDouble()
+                    sumSquares += s * s
+                    count++
+                }
+                val rms = if (count == 0L) 0.0 else sqrt(sumSquares / count.toDouble())
+                val pureSilence = rms < SILENCE_RMS_THRESHOLD
+                ValidationResult(
+                    isValid = !pureSilence,
+                    fileSizeBytes = size,
+                    durationSeconds = durationSeconds,
+                    rmsAmplitude = rms,
+                    isPureSilence = pureSilence,
+                    failureReason = if (pureSilence) {
+                        "Captured WAV is silent (RMS=${"%.1f".format(rms)})."
+                    } else {
+                        null
+                    }
+                )
+            }
+        } catch (t: Throwable) {
+            Logger.w("RecordingValidator", "WAV validation failed", t)
+            ValidationResult(false, size, 0L, 0.0, true, "Failed validating WAV: ${t.message}")
+        }
     }
 
     private fun readDurationSeconds(file: File): Long {

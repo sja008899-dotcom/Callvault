@@ -13,6 +13,8 @@ import com.example.recording.RecordingController
 import com.example.recording.RecordingPolicy
 import com.example.recording.RecordingValidator
 import com.example.service.NotificationChannels
+import com.example.shizuku.ShizukuCallCaptureProvider
+import com.example.shizuku.ShizukuManager
 import com.example.storage.RecordingImporter
 import com.example.storage.RecordingStorage
 import com.example.storage.StorageManager
@@ -40,6 +42,8 @@ class AppContainer(application: Application) {
     val callStateManager: CallStateManager = CallStateManager()
     val recordingPolicy: RecordingPolicy = RecordingPolicy()
     val recordingValidator: RecordingValidator = RecordingValidator()
+    val shizukuManager: ShizukuManager = ShizukuManager(application)
+    val shizukuProvider: ShizukuCallCaptureProvider = ShizukuCallCaptureProvider(shizukuManager)
     val micFallbackProvider: MicrophoneFallbackProvider = MicrophoneFallbackProvider(application)
     val privilegedProvider: PrivilegedCallRecordingProvider = PrivilegedCallRecordingProvider()
     val nativeSystemProvider: NativeSystemRecordingProvider = NativeSystemRecordingProvider(
@@ -49,6 +53,7 @@ class AppContainer(application: Application) {
     )
     val recordingController: RecordingController = RecordingController(
         micProvider = micFallbackProvider,
+        shizukuProvider = shizukuProvider,
         recordingStorage = recordingStorage,
         recordingValidator = recordingValidator,
         callRepository = callRepository

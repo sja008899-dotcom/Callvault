@@ -16,6 +16,7 @@ import com.example.recording.AudioQuality
 import com.example.recording.RecordingControllerState
 import com.example.service.CallMonitorService
 import com.example.service.RecordingService
+import com.example.shizuku.ShizukuStatus
 import com.example.storage.ImportSummary
 import com.example.telephony.CallSession
 import com.example.utils.Logger
@@ -41,6 +42,7 @@ enum class DateRangeFilter(val days: Int?) {
 data class HomeUiState(
     val settings: UserSettings = UserSettings(),
     val capabilityReport: CompatibilityReport? = null,
+    val shizukuStatus: ShizukuStatus = ShizukuStatus.NOT_INSTALLED,
     val isMonitorRunning: Boolean = false,
     val isMicRecordingActive: Boolean = false,
     val activeCallSession: CallSession? = null,
@@ -75,6 +77,8 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
     private val _capabilityRefreshTick = MutableStateFlow(0)
     private val _logs = MutableStateFlow<List<String>>(emptyList())
     val logs: StateFlow<List<String>> = _logs.asStateFlow()
+
+    val shizukuStatus: StateFlow<ShizukuStatus> = container.shizukuManager.status
 
     val settings: StateFlow<UserSettings> = container.settingsRepository.settingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UserSettings())
@@ -113,9 +117,10 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
         CallMonitorService.isMonitoring,
         RecordingService.isRecordingActive,
         container.callStateManager.activeSession,
-        container.recordingController.state
-    ) { monitoring, micActive, activeSession, ctrlState ->
-        ServiceTuple(monitoring, micActive, activeSession, ctrlState)
+        container.recordingController.state,
+        shizukuStatus
+    ) { monitoring, micActive, activeSession, ctrlState, shizuku ->
+        ServiceTuple(monitoring, micActive, activeSession, ctrlState, shizuku)
     }
 
     val homeUiState: StateFlow<HomeUiState> = combine(
@@ -130,6 +135,7 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
         HomeUiState(
             settings = currentSettings,
             capabilityReport = report,
+            shizukuStatus = svc.shizukuStatus,
             isMonitorRunning = svc.monitoring,
             isMicRecordingActive = svc.micActive || svc.ctrlState == RecordingControllerState.RECORDING,
             activeCallSession = svc.activeSession,
@@ -161,6 +167,7 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun refreshCapabilityReport() {
+        container.shizukuManager.refreshStatus()
         _capabilityRefreshTick.value++
         viewModelScope.launch {
             autoConfigureRecordingIfReady()
@@ -418,6 +425,24 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun requestShizukuPermission() {
+        val ok = container.shizukuManager.requestPermission()
+        if (!ok) {
+            openShizukuApp()
+        } else {
+            _capabilityRefreshTick.value++
+        }
+    }
+
+    fun openShizukuApp() {
+        runCatching {
+            app.startActivity(container.shizukuManager.buildOpenShizukuOrDownloadIntent())
+        }.onFailure {
+            Logger.w("CallVaultViewModel", "Failed launching Shizuku or browser", it)
+            _statusBanner.value = "Unable to open Shizuku (${it.javaClass.simpleName})."
+        }
+    }
+
     val privilegedUnavailableReason: String
         get() = container.privilegedProvider.unavailableReason
 
@@ -433,6 +458,7 @@ class CallVaultViewModel(application: Application) : AndroidViewModel(applicatio
         val monitoring: Boolean,
         val micActive: Boolean,
         val activeSession: CallSession?,
-        val ctrlState: RecordingControllerState
+        val ctrlState: RecordingControllerState,
+        val shizukuStatus: ShizukuStatus
     )
 }

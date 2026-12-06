@@ -39,14 +39,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.capability.CompatibilityReport
+import com.example.shizuku.ShizukuStatus
+import com.example.ui.components.ShizukuTwoWayCard
 import com.example.ui.theme.VaultEmerald500
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PermissionsScreen(
     report: CompatibilityReport?,
+    shizukuStatus: ShizukuStatus,
     onPermissionsUpdated: () -> Unit,
     onLinkFolder: () -> Unit,
+    onRequestShizukuPermission: () -> Unit,
+    onOpenShizuku: () -> Unit,
     onOpenBatterySettings: () -> Unit,
     onFinishSetup: () -> Unit,
     onBack: () -> Unit,
@@ -92,6 +97,12 @@ fun PermissionsScreen(
                     text = stringResource(R.string.perms_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                ShizukuTwoWayCard(
+                    status = shizukuStatus,
+                    onRequestPermission = onRequestShizukuPermission,
+                    onOpenShizuku = onOpenShizuku
                 )
 
                 PermissionWizardCard(

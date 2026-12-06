@@ -17,10 +17,13 @@
     <string name="notif_monitor_title">پایش تماس CallVault فعال است</string>
     <string name="notif_monitor_body">تشخیص خودکار شروع و پایان تماس و واردسازی آفلاین فایل‌ها</string>
     <string name="notif_recording_mic_active">ضبط میکروفون فعال است (فقط میکروفون — دوطرفه نیست)</string>
+    <string name="notif_recording_shizuku_active">ضبط دوطرفه تماس فعال است (Shizuku VOICE_CALL)</string>
     <string name="notif_blocked_title">ضبط CallVault متوقف شد</string>
     <string name="notif_recording_failed_title">خطا در ضبط CallVault</string>
     <string name="notif_mic_saved_title">فایل فقط-میکروفون ذخیره شد</string>
     <string name="notif_mic_saved_body">با برچسب MICROPHONE_ONLY ذخیره شد. برای بررسی لمس کنید.</string>
+    <string name="notif_shizuku_saved_title">ضبط دوطرفه تماس ذخیره شد</string>
+    <string name="notif_shizuku_saved_body">از طریق Shizuku VOICE_CALL ضبط شد. برای پخش و تأیید لمس کنید.</string>
     <string name="notif_import_success_title">فایل ضبط سیستم وارد شد</string>
     <string name="notif_import_success_body">%1$d فایل جدید وارد شد. پس از شنیدن، دوطرفه بودن را تأیید کنید.</string>
     <string name="notif_monitor_failed_title">پایش تماس متوقف شد</string>
@@ -75,6 +78,7 @@
     <string name="action_confirm">تأیید</string>
 
     <!-- Badges / Labels -->
+    <string name="badge_shizuku_2way">دوطرفه شیزوکو (VOICE_CALL)</string>
     <string name="badge_mic_only">فقط میکروفون (MICROPHONE_ONLY)</string>
     <string name="badge_system_imported">واردشده از سیستم (SYSTEM_IMPORTED)</string>
     <string name="badge_two_way_verified">تأیید دوطرفه</string>
@@ -90,6 +94,7 @@
     <!-- Detail -->
     <string name="detail_title">جزئیات تماس</string>
     <string name="detail_mic_warning">هشدار: فقط از میکروفون دستگاه ضبط شده است. صدای طرف مقابل ممکن است ضعیف یا ناموجود باشد و دوطرفه محسوب نمی‌شود.</string>
+    <string name="detail_shizuku_notice">از طریق Shizuku VOICE_CALL ضبط شده است. فایل را پخش کنید و پس از شنیدن صدای هر دو طرف تأیید نمایید.</string>
     <string name="detail_imported_notice">واردشده از ضبط سیستم. فایل را پخش کنید و تنها در صورت شنیدن صدای هر دو طرف تأیید نمایید.</string>
     <string name="detail_verify_button">صدای هر دو طرف را شنیدم — تأیید دوطرفه</string>
     <string name="detail_unverify_button">لغو تأیید دوطرفه</string>
@@ -146,4 +151,18 @@
     <string name="lock_title">CallVault قفل است</string>
     <string name="lock_subtitle">برای دسترسی به فایل‌های ضبط‌شده، اثر انگشت یا رمز گوشی را وارد کنید.</string>
     <string name="lock_unlock_btn">باز کردن قفل</string>
+
+    <!-- Shizuku Two-Way Engine -->
+    <string name="shizuku_card_title">موتور ضبط دوطرفه Shizuku (بدون روت)</string>
+    <string name="shizuku_status_ready">فعال و آماده</string>
+    <string name="shizuku_status_perm_required">نیاز به مجوز</string>
+    <string name="shizuku_status_not_running">غیرفعال</string>
+    <string name="shizuku_status_not_installed">نصب نشده</string>
+    <string name="shizuku_desc_ready">شیزوکو فعال و مجاز است. از این پس تمام تماس‌ها به‌صورت خودکار و دوطرفه (VOICE_CALL) بدون هیچ پرسشی ضبط می‌شوند.</string>
+    <string name="shizuku_desc_perm_required">سرویس شیزوکو فعال است! دکمه زیر را یک‌بار بزنید تا اجازه ضبط دوطرفه VOICE_CALL به CallVault داده شود.</string>
+    <string name="shizuku_desc_not_running">برنامه Shizuku نصب شده اما روشن نیست. آن را باز کرده و با «اشکال‌زدایی بی‌سیم» (Wireless Debugging در تنظیمات برنامه‌نویس) بدون نیاز به روت استارت بزنید.</string>
+    <string name="shizuku_desc_not_installed">برای ضبط واقعی صدای دو طرف در اندروید ۱۲ بدون روت (Galaxy A12)، برنامه Shizuku را نصب کرده و یک‌بار با Wireless Debugging فعال کنید.</string>
+    <string name="shizuku_btn_grant">تأیید مجوز شیزوکو</string>
+    <string name="shizuku_btn_open">باز کردن Shizuku</string>
+    <string name="shizuku_btn_get">نصب Shizuku</string>
 </resources>

@@ -167,6 +167,17 @@ fun RecordingDetailScreen(
                                 )
                             }
                         }
+                    } else if (call.audioSource == AudioSourceLabel.SHIZUKU_VOICE_CALL && !call.isTwoWayVerified) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.detail_shizuku_notice),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(14.dp)
+                            )
+                        }
                     } else if (call.audioSource == AudioSourceLabel.SYSTEM_IMPORTED && !call.isTwoWayVerified) {
                         Surface(
                             shape = RoundedCornerShape(14.dp),

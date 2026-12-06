@@ -39,12 +39,15 @@ import com.example.capability.CompatibilityReport
 import com.example.data.preferences.AppLanguage
 import com.example.data.preferences.UserSettings
 import com.example.recording.AudioQuality
+import com.example.shizuku.ShizukuStatus
+import com.example.ui.components.ShizukuTwoWayCard
 import com.example.utils.DateUtils
 
 @Composable
 fun SettingsScreen(
     settings: UserSettings,
     report: CompatibilityReport?,
+    shizukuStatus: ShizukuStatus,
     logs: List<String>,
     privilegedStubReason: String,
     onLinkFolder: () -> Unit,
@@ -57,6 +60,8 @@ fun SettingsScreen(
     onSelectCleanupDays: (Int) -> Unit,
     onToggleAppLock: (Boolean) -> Unit,
     onSelectLanguage: (AppLanguage) -> Unit,
+    onRequestShizukuPermission: () -> Unit,
+    onOpenShizuku: () -> Unit,
     onOpenPermissionsWizard: () -> Unit,
     onOpenBatterySettings: () -> Unit,
     onViewDisclosure: () -> Unit,
@@ -98,6 +103,13 @@ fun SettingsScreen(
                         Text(stringResource(R.string.settings_permissions_wizard))
                     }
                 }
+
+                // Shizuku Dual-Side Engine
+                ShizukuTwoWayCard(
+                    status = shizukuStatus,
+                    onRequestPermission = onRequestShizukuPermission,
+                    onOpenShizuku = onOpenShizuku
+                )
 
                 // Samsung System Recorder Import
                 SectionCard(title = stringResource(R.string.settings_section_import)) {
@@ -299,6 +311,7 @@ fun SettingsScreen(
                         CompatRow("SAF Folder Linked", report.linkedSystemRecorderFolder.toString())
                         CompatRow("Battery Exempt", report.permissions.ignoringBatteryOptimizations.toString())
                         CompatRow("Direct 2-Way Capture", "false (blocked by OS)")
+                        CompatRow("Shizuku 2-Way Bridge", shizukuStatus.name)
                         CompatRow("Privileged Provider", privilegedStubReason)
                         CompatRow("Free Storage", DateUtils.formatBytes(report.storageStats.freeBytes))
                         Text(

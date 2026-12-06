@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.database.CallEntity
 import com.example.ui.components.RecordingCard
+import com.example.ui.components.ShizukuTwoWayCard
 import com.example.ui.components.StatusIndicatorPill
 import com.example.ui.theme.VaultAmber400
 import com.example.ui.theme.VaultAmber950
@@ -53,6 +54,8 @@ fun HomeScreen(
     onScanLinkedFolder: () -> Unit,
     onManualImport: () -> Unit,
     onLinkFolder: () -> Unit,
+    onRequestShizukuPermission: () -> Unit,
+    onOpenShizuku: () -> Unit,
     onOpenPermissionsWizard: () -> Unit,
     onOpenCallDetail: (Long) -> Unit,
     onDismissBanner: () -> Unit,
@@ -216,6 +219,13 @@ fun HomeScreen(
                         }
                     }
                 }
+
+                // Shizuku Dual-Side Engine Status
+                ShizukuTwoWayCard(
+                    status = uiState.shizukuStatus,
+                    onRequestPermission = onRequestShizukuPermission,
+                    onOpenShizuku = onOpenShizuku
+                )
 
                 // Stats Grid
                 Row(

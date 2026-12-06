@@ -176,6 +176,8 @@ fun CallVaultAppNavigation(
                             onScanLinkedFolder = { viewModel.scanLinkedFolderNow() },
                             onManualImport = onLaunchManualImportPicker,
                             onLinkFolder = onLaunchSafFolderPicker,
+                            onRequestShizukuPermission = { viewModel.requestShizukuPermission() },
+                            onOpenShizuku = { viewModel.openShizukuApp() },
                             onOpenPermissionsWizard = { navController.navigate(PermissionsRoute) },
                             onOpenCallDetail = { callId ->
                                 navController.navigate(RecordingDetailRoute(callId))
@@ -239,6 +241,7 @@ fun CallVaultAppNavigation(
                         SettingsScreen(
                             settings = homeState.settings,
                             report = homeState.capabilityReport,
+                            shizukuStatus = homeState.shizukuStatus,
                             logs = logs,
                             privilegedStubReason = viewModel.privilegedUnavailableReason,
                             onLinkFolder = onLaunchSafFolderPicker,
@@ -251,6 +254,8 @@ fun CallVaultAppNavigation(
                             onSelectCleanupDays = { viewModel.setAutoCleanupDays(it) },
                             onToggleAppLock = { viewModel.setAppLockEnabled(it) },
                             onSelectLanguage = { viewModel.setAppLanguage(it) },
+                            onRequestShizukuPermission = { viewModel.requestShizukuPermission() },
+                            onOpenShizuku = { viewModel.openShizukuApp() },
                             onOpenPermissionsWizard = { navController.navigate(PermissionsRoute) },
                             onOpenBatterySettings = { viewModel.openBatterySettings() },
                             onViewDisclosure = { viewModel.resetConsentForReview() },
@@ -261,8 +266,11 @@ fun CallVaultAppNavigation(
                     composable<PermissionsRoute> {
                         PermissionsScreen(
                             report = homeState.capabilityReport,
+                            shizukuStatus = homeState.shizukuStatus,
                             onPermissionsUpdated = { viewModel.refreshCapabilityReport() },
                             onLinkFolder = onLaunchSafFolderPicker,
+                            onRequestShizukuPermission = { viewModel.requestShizukuPermission() },
+                            onOpenShizuku = { viewModel.openShizukuApp() },
                             onOpenBatterySettings = { viewModel.openBatterySettings() },
                             onFinishSetup = {
                                 viewModel.completeSetupWizard()

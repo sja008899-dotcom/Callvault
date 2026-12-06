@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.CallVaultApplication
@@ -38,10 +39,18 @@ import kotlinx.coroutines.launch
 
 class CallMonitorService : Service() {
 
+    private enum class MonitorCaptureMode {
+        NONE,
+        SHIZUKU_IN_MONITOR,
+        MIC_IN_MONITOR,
+        MIC_IN_RECORDING_SERVICE
+    }
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var callStateListener: CallStateListener? = null
-    private var activeMicSessionId: String? = null
-    private var activeMicInMonitorService: Boolean = false
+    private var activeCaptureSessionId: String? = null
+    private var activeCaptureMode: MonitorCaptureMode = MonitorCaptureMode.NONE
+    private var callWakeLock: PowerManager.WakeLock? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -54,6 +63,7 @@ class CallMonitorService : Service() {
             ACTION_STOP -> {
                 Logger.i("CallMonitorService", "Stopping CallMonitorService by user request")
                 unregisterListener()
+                releaseCallWakeLock()
                 _isMonitoring.value = false
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -135,6 +145,35 @@ class CallMonitorService : Service() {
 
         if (!settings.autoMonitorEnabled) return
 
+        acquireCallWakeLock()
+
+        // Priority 1: Shizuku UID 2000 two-way VOICE_CALL capture (no root, no AccessibilityService)
+        if (container.shizukuManager.isReady()) {
+            updateMonitorNotification(getString(R.string.notif_recording_shizuku_active))
+            val shizukuRes = container.recordingController.startShizukuForSession(session, settings)
+            if (shizukuRes.isSuccess) {
+                activeCaptureSessionId = session.id
+                activeCaptureMode = MonitorCaptureMode.SHIZUKU_IN_MONITOR
+                return
+            } else {
+                Logger.w(
+                    "CallMonitorService",
+                    "Shizuku capture failed to start, falling back",
+                    shizukuRes.exceptionOrNull()
+                )
+                updateMonitorNotification(getString(R.string.notif_monitor_body))
+                if (!settings.micFallbackEnabled) {
+                    RecordingService.postAlert(
+                        this,
+                        getString(R.string.notif_recording_failed_title),
+                        shizukuRes.exceptionOrNull()?.message ?: "Shizuku capture unavailable"
+                    )
+                    return
+                }
+            }
+        }
+
+        // Priority 2: Standard Microphone fallback
         if (settings.micFallbackEnabled) {
             when (val decision = container.recordingPolicy.evaluateMicFallback(settings, report)) {
                 is PolicyDecision.Allowed -> {
@@ -144,8 +183,8 @@ class CallMonitorService : Service() {
                         updateMonitorNotification(getString(R.string.notif_recording_mic_active))
                         val directRes = container.recordingController.startForSession(session, settings)
                         if (directRes.isSuccess) {
-                            activeMicSessionId = session.id
-                            activeMicInMonitorService = true
+                            activeCaptureSessionId = session.id
+                            activeCaptureMode = MonitorCaptureMode.MIC_IN_MONITOR
                         } else {
                             updateMonitorNotification(getString(R.string.notif_monitor_body))
                             val err = directRes.exceptionOrNull()?.message ?: "Unable to start microphone"
@@ -163,8 +202,8 @@ class CallMonitorService : Service() {
                             direction = session.direction
                         )
                         if (startRes.isSuccess) {
-                            activeMicSessionId = session.id
-                            activeMicInMonitorService = false
+                            activeCaptureSessionId = session.id
+                            activeCaptureMode = MonitorCaptureMode.MIC_IN_RECORDING_SERVICE
                         } else {
                             val err = startRes.exceptionOrNull()?.message
                                 ?: "Background microphone FGS start blocked by Android 14+"
@@ -231,36 +270,65 @@ class CallMonitorService : Service() {
     private suspend fun onCallEnded(session: CallSession) {
         val container = (application as CallVaultApplication).container
         val settings = container.settingsRepository.getSnapshot()
+        releaseCallWakeLock()
 
-        if (activeMicSessionId == session.id) {
-            activeMicSessionId = null
-            if (activeMicInMonitorService) {
-                activeMicInMonitorService = false
-                when (val outcome = container.recordingController.stopForSession(session, settings.exportToMediaStore)) {
-                    is RecordingOutcome.Success -> {
-                        RecordingService.postAlert(
-                            this,
-                            getString(R.string.notif_mic_saved_title),
-                            getString(R.string.notif_mic_saved_body)
-                        )
+        if (activeCaptureSessionId == session.id) {
+            val mode = activeCaptureMode
+            activeCaptureSessionId = null
+            activeCaptureMode = MonitorCaptureMode.NONE
+
+            when (mode) {
+                MonitorCaptureMode.SHIZUKU_IN_MONITOR -> {
+                    when (val outcome = container.recordingController.stopForSession(session, settings.exportToMediaStore)) {
+                        is RecordingOutcome.Success -> {
+                            RecordingService.postAlert(
+                                this,
+                                getString(R.string.notif_shizuku_saved_title),
+                                getString(R.string.notif_shizuku_saved_body)
+                            )
+                        }
+                        is RecordingOutcome.Failure -> {
+                            RecordingService.postAlert(
+                                this,
+                                getString(R.string.notif_recording_failed_title),
+                                outcome.reason
+                            )
+                        }
                     }
-                    is RecordingOutcome.Failure -> {
-                        RecordingService.postAlert(
-                            this,
-                            getString(R.string.notif_recording_failed_title),
-                            outcome.reason
-                        )
-                    }
+                    updateMonitorNotification(getString(R.string.notif_monitor_body))
                 }
-                updateMonitorNotification(getString(R.string.notif_monitor_body))
-            } else {
-                RecordingService.stopMicRecording(
-                    context = this,
-                    sessionId = session.id,
-                    startTime = session.startTime,
-                    endTime = session.endTime ?: System.currentTimeMillis(),
-                    direction = session.direction
-                )
+
+                MonitorCaptureMode.MIC_IN_MONITOR -> {
+                    when (val outcome = container.recordingController.stopForSession(session, settings.exportToMediaStore)) {
+                        is RecordingOutcome.Success -> {
+                            RecordingService.postAlert(
+                                this,
+                                getString(R.string.notif_mic_saved_title),
+                                getString(R.string.notif_mic_saved_body)
+                            )
+                        }
+                        is RecordingOutcome.Failure -> {
+                            RecordingService.postAlert(
+                                this,
+                                getString(R.string.notif_recording_failed_title),
+                                outcome.reason
+                            )
+                        }
+                    }
+                    updateMonitorNotification(getString(R.string.notif_monitor_body))
+                }
+
+                MonitorCaptureMode.MIC_IN_RECORDING_SERVICE -> {
+                    RecordingService.stopMicRecording(
+                        context = this,
+                        sessionId = session.id,
+                        startTime = session.startTime,
+                        endTime = session.endTime ?: System.currentTimeMillis(),
+                        direction = session.direction
+                    )
+                }
+
+                MonitorCaptureMode.NONE -> Unit
             }
         } else {
             val existing = container.callRepository.getCallBySessionId(session.id)
@@ -320,6 +388,28 @@ class CallMonitorService : Service() {
         )
     }
 
+    private fun acquireCallWakeLock() {
+        runCatching {
+            if (callWakeLock?.isHeld == true) return
+            val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
+            val wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "CallVault:CallAudioWakeLock")
+            wl.setReferenceCounted(false)
+            wl.acquire(4L * 60L * 60L * 1000L)
+            callWakeLock = wl
+        }.onFailure {
+            Logger.w("CallMonitorService", "Failed acquiring PARTIAL_WAKE_LOCK", it)
+        }
+    }
+
+    private fun releaseCallWakeLock() {
+        runCatching {
+            if (callWakeLock?.isHeld == true) {
+                callWakeLock?.release()
+            }
+            callWakeLock = null
+        }
+    }
+
     private fun unregisterListener() {
         callStateListener?.unregister()
         callStateListener = null
@@ -327,8 +417,12 @@ class CallMonitorService : Service() {
 
     override fun onDestroy() {
         unregisterListener()
-        if (activeMicInMonitorService) {
-            activeMicInMonitorService = false
+        releaseCallWakeLock()
+        if (activeCaptureMode == MonitorCaptureMode.SHIZUKU_IN_MONITOR ||
+            activeCaptureMode == MonitorCaptureMode.MIC_IN_MONITOR
+        ) {
+            activeCaptureMode = MonitorCaptureMode.NONE
+            activeCaptureSessionId = null
             val container = (application as? CallVaultApplication)?.container
             if (container != null) {
                 CoroutineScope(Dispatchers.IO).launch {

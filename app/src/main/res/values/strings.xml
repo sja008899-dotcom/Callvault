@@ -17,10 +17,13 @@
     <string name="notif_monitor_title">CallVault Monitor Active</string>
     <string name="notif_monitor_body">Listening for call start/end to organize &amp; import recordings locally</string>
     <string name="notif_recording_mic_active">Microphone recording active (MICROPHONE_ONLY — not two-way)</string>
+    <string name="notif_recording_shizuku_active">Two-way call recording active (Shizuku VOICE_CALL)</string>
     <string name="notif_blocked_title">CallVault Recording Blocked</string>
     <string name="notif_recording_failed_title">CallVault Capture Failed</string>
     <string name="notif_mic_saved_title">Mic-Only Audio Saved</string>
     <string name="notif_mic_saved_body">Saved as MICROPHONE_ONLY. Tap to review audio.</string>
+    <string name="notif_shizuku_saved_title">Two-Way Call Recording Saved</string>
+    <string name="notif_shizuku_saved_body">Captured via Shizuku VOICE_CALL. Tap to play and verify.</string>
     <string name="notif_import_success_title">System Call Recording Imported</string>
     <string name="notif_import_success_body">Imported %1$d recording(s). Listen to confirm two-way audio.</string>
     <string name="notif_monitor_failed_title">Call Monitor Stopped</string>
@@ -75,6 +78,7 @@
     <string name="action_confirm">Confirm</string>
 
     <!-- Badges / Labels -->
+    <string name="badge_shizuku_2way">SHIZUKU_VOICE_CALL</string>
     <string name="badge_mic_only">MICROPHONE_ONLY</string>
     <string name="badge_system_imported">SYSTEM_IMPORTED</string>
     <string name="badge_two_way_verified">2-Way Verified</string>
@@ -90,6 +94,7 @@
     <!-- Detail -->
     <string name="detail_title">Call Details</string>
     <string name="detail_mic_warning">Warning: Recorded from device microphone only. Remote party voice may be faint or silent. Never treat as verified two-way audio.</string>
+    <string name="detail_shizuku_notice">Captured via Shizuku VOICE_CALL. Listen below and confirm once you hear both voices clearly.</string>
     <string name="detail_imported_notice">Imported from system recorder. Listen below and confirm only if you clearly hear both voices.</string>
     <string name="detail_verify_button">I Heard Both Sides — Verify Two-Way</string>
     <string name="detail_unverify_button">Revoke Two-Way Verification</string>
@@ -146,4 +151,18 @@
     <string name="lock_title">CallVault Locked</string>
     <string name="lock_subtitle">Authenticate with fingerprint or device PIN to access recordings.</string>
     <string name="lock_unlock_btn">Unlock</string>
+
+    <!-- Shizuku Two-Way Engine -->
+    <string name="shizuku_card_title">Shizuku Two-Way Call Engine (No Root)</string>
+    <string name="shizuku_status_ready">Active &amp; Ready</string>
+    <string name="shizuku_status_perm_required">Permission Needed</string>
+    <string name="shizuku_status_not_running">Not Running</string>
+    <string name="shizuku_status_not_installed">Not Installed</string>
+    <string name="shizuku_desc_ready">Shizuku is running and authorized. All calls record automatically via VOICE_CALL without per-call prompts.</string>
+    <string name="shizuku_desc_perm_required">Shizuku service is running! Tap below once to grant CallVault permission for two-way VOICE_CALL recording.</string>
+    <string name="shizuku_desc_not_running">Shizuku is installed but not started. Open Shizuku and start it via Wireless Debugging (Developer Options) — no root required.</string>
+    <string name="shizuku_desc_not_installed">For real two-way recording on unrooted Android 12 (Galaxy A12), install Shizuku and start it once via Wireless Debugging in Developer Options.</string>
+    <string name="shizuku_btn_grant">Grant Shizuku Permission</string>
+    <string name="shizuku_btn_open">Open Shizuku App</string>
+    <string name="shizuku_btn_get">Install Shizuku</string>
 </resources>

@@ -1,10 +1,12 @@
 package com.example.recording
 
+import android.media.MediaRecorder
 import com.example.data.database.AudioSourceLabel
 import com.example.data.database.CallEntity
 import com.example.data.database.RecordingStatus
 import com.example.data.preferences.UserSettings
 import com.example.data.repository.CallRepository
+import com.example.shizuku.ShizukuCallCaptureProvider
 import com.example.storage.RecordingStorage
 import com.example.telephony.CallSession
 import com.example.utils.Logger
@@ -18,10 +20,11 @@ import java.io.File
 /**
  * Idempotent recording controller enforcing:
  * STOPPED -> STARTING -> RECORDING -> FINALIZING -> STOPPED / FAILED
- * One file per session, guaranteed cleanup in finally, honest MICROPHONE_ONLY labeling.
+ * One file per session, guaranteed cleanup in finally, honest source labeling.
  */
 class RecordingController(
     private val micProvider: AudioCaptureProvider,
+    private val shizukuProvider: ShizukuCallCaptureProvider,
     private val recordingStorage: RecordingStorage,
     private val recordingValidator: RecordingValidator,
     private val callRepository: CallRepository
@@ -34,6 +37,90 @@ class RecordingController(
     private var activeSession: CallSession? = null
     private var activeFile: File? = null
     private var activeCallRowId: Long? = null
+    private var activeUseShizuku: Boolean = false
+    private var activeAudioFormat: String = "m4a"
+    private var activeSourceLabel: AudioSourceLabel = AudioSourceLabel.MICROPHONE_ONLY
+
+    suspend fun startShizukuForSession(
+        session: CallSession,
+        settings: UserSettings
+    ): Result<Int> = mutex.withLock {
+        if (_state.value == RecordingControllerState.RECORDING ||
+            _state.value == RecordingControllerState.STARTING
+        ) {
+            if (activeSession?.id == session.id) {
+                return@withLock Result.success(MediaRecorder.AudioSource.VOICE_CALL)
+            }
+            return@withLock Result.failure(IllegalStateException("Another recording session is active"))
+        }
+
+        _state.value = RecordingControllerState.STARTING
+        val targetFile = recordingStorage.allocateRecordingFile(
+            direction = session.direction,
+            timestampMillis = session.startTime,
+            extension = "wav"
+        )
+
+        val rowId = callRepository.upsertCall(
+            CallEntity(
+                sessionId = session.id,
+                direction = session.direction,
+                startTime = session.startTime,
+                audioFormat = "wav",
+                audioSource = AudioSourceLabel.SHIZUKU_VOICE_CALL,
+                recordingStatus = RecordingStatus.RECORDING_ACTIVE,
+                isTwoWayVerified = false,
+                userConfirmedTwoWay = false
+            )
+        )
+
+        val startResult = shizukuProvider.startCapture(
+            session = session,
+            targetWavFile = targetFile,
+            preferredSampleRate = settings.audioQuality.sampleRateHz
+        )
+        return@withLock if (startResult.isSuccess) {
+            val chosenSource = startResult.getOrDefault(MediaRecorder.AudioSource.VOICE_CALL)
+            val resolvedLabel = if (
+                chosenSource == MediaRecorder.AudioSource.VOICE_CALL ||
+                chosenSource == MediaRecorder.AudioSource.VOICE_COMMUNICATION
+            ) {
+                AudioSourceLabel.SHIZUKU_VOICE_CALL
+            } else {
+                AudioSourceLabel.MICROPHONE_ONLY
+            }
+            activeSession = session
+            activeFile = targetFile
+            activeCallRowId = rowId
+            activeUseShizuku = true
+            activeAudioFormat = "wav"
+            activeSourceLabel = resolvedLabel
+            _state.value = RecordingControllerState.RECORDING
+            Logger.i("RecordingController", "State -> RECORDING [SHIZUKU source=$chosenSource] (${session.id})")
+            Result.success(chosenSource)
+        } else {
+            val err = startResult.exceptionOrNull()?.message ?: "Failed to start Shizuku capture"
+            _state.value = RecordingControllerState.FAILED
+            callRepository.updateCall(
+                CallEntity(
+                    id = rowId,
+                    sessionId = session.id,
+                    direction = session.direction,
+                    startTime = session.startTime,
+                    endTime = System.currentTimeMillis(),
+                    audioFormat = "wav",
+                    audioSource = AudioSourceLabel.SHIZUKU_VOICE_CALL,
+                    recordingStatus = RecordingStatus.FAILED,
+                    isTwoWayVerified = false,
+                    userConfirmedTwoWay = false,
+                    errorDetails = err
+                )
+            )
+            resetActiveState()
+            _state.value = RecordingControllerState.STOPPED
+            Result.failure(startResult.exceptionOrNull() ?: IllegalStateException(err))
+        }
+    }
 
     suspend fun startForSession(
         session: CallSession,
@@ -73,8 +160,11 @@ class RecordingController(
             activeSession = session
             activeFile = targetFile
             activeCallRowId = rowId
+            activeUseShizuku = false
+            activeAudioFormat = "m4a"
+            activeSourceLabel = AudioSourceLabel.MICROPHONE_ONLY
             _state.value = RecordingControllerState.RECORDING
-            Logger.i("RecordingController", "State -> RECORDING (${session.id})")
+            Logger.i("RecordingController", "State -> RECORDING [MIC] (${session.id})")
             Result.success(Unit)
         } else {
             val err = startResult.exceptionOrNull()?.message ?: "Failed to start microphone recorder"
@@ -94,9 +184,7 @@ class RecordingController(
                     errorDetails = err
                 )
             )
-            activeSession = null
-            activeFile = null
-            activeCallRowId = null
+            resetActiveState()
             _state.value = RecordingControllerState.STOPPED
             Result.failure(startResult.exceptionOrNull() ?: IllegalStateException(err))
         }
@@ -117,14 +205,21 @@ class RecordingController(
         _state.value = RecordingControllerState.FINALIZING
         val rowId = activeCallRowId
         val targetFile = activeFile
+        val usedShizuku = activeUseShizuku
+        val format = activeAudioFormat
+        val sourceLabel = activeSourceLabel
 
         return@withLock try {
-            val stopResult = micProvider.stopCapture()
+            val stopResult = if (usedShizuku) {
+                shizukuProvider.stopCapture()
+            } else {
+                micProvider.stopCapture()
+            }
             val capturedFile = stopResult.getOrNull() ?: targetFile
 
             if (stopResult.isFailure || capturedFile == null) {
-                val err = stopResult.exceptionOrNull()?.message ?: "Failed to stop MediaRecorder"
-                persistFailure(rowId, endedSession, capturedFile, err)
+                val err = stopResult.exceptionOrNull()?.message ?: "Failed to stop recorder"
+                persistFailure(rowId, endedSession, capturedFile, format, sourceLabel, err)
                 RecordingOutcome.Failure(RecordingStatus.FAILED, err, capturedFile)
             } else {
                 val validation = recordingValidator.validate(capturedFile)
@@ -135,6 +230,11 @@ class RecordingController(
                 }
 
                 if (validation.isValid) {
+                    val completedStatus = if (sourceLabel == AudioSourceLabel.SHIZUKU_VOICE_CALL) {
+                        RecordingStatus.COMPLETED_SHIZUKU
+                    } else {
+                        RecordingStatus.COMPLETED_MIC_ONLY
+                    }
                     val existing = rowId?.let { callRepository.getCallById(it) }
                     val updated = (existing ?: CallEntity(
                         sessionId = endedSession.id,
@@ -145,9 +245,9 @@ class RecordingController(
                         durationSeconds = finalDuration,
                         filePath = capturedFile.absolutePath,
                         fileName = capturedFile.name,
-                        audioFormat = "m4a",
-                        audioSource = AudioSourceLabel.MICROPHONE_ONLY,
-                        recordingStatus = RecordingStatus.COMPLETED_MIC_ONLY,
+                        audioFormat = format,
+                        audioSource = sourceLabel,
+                        recordingStatus = completedStatus,
                         isTwoWayVerified = false,
                         userConfirmedTwoWay = false,
                         fileSize = validation.fileSizeBytes,
@@ -156,15 +256,16 @@ class RecordingController(
                     if (existing != null) callRepository.updateCall(updated) else callRepository.upsertCall(updated)
 
                     if (exportToMediaStore) {
-                        recordingStorage.exportToMediaStore(capturedFile)
+                        val mime = if (format == "wav") "audio/wav" else "audio/mp4"
+                        recordingStorage.exportToMediaStore(capturedFile, mime)
                     }
 
                     RecordingOutcome.Success(
                         file = capturedFile,
                         durationSeconds = finalDuration,
                         fileSize = validation.fileSizeBytes,
-                        audioSource = AudioSourceLabel.MICROPHONE_ONLY,
-                        status = RecordingStatus.COMPLETED_MIC_ONLY
+                        audioSource = sourceLabel,
+                        status = completedStatus
                     )
                 } else {
                     val status = if (validation.fileSizeBytes > RecordingValidator.MIN_VALID_FILE_BYTES) {
@@ -183,8 +284,8 @@ class RecordingController(
                         durationSeconds = finalDuration,
                         filePath = if (status == RecordingStatus.PARTIAL) capturedFile.absolutePath else null,
                         fileName = if (status == RecordingStatus.PARTIAL) capturedFile.name else null,
-                        audioFormat = "m4a",
-                        audioSource = AudioSourceLabel.MICROPHONE_ONLY,
+                        audioFormat = format,
+                        audioSource = sourceLabel,
                         recordingStatus = status,
                         isTwoWayVerified = false,
                         userConfirmedTwoWay = false,
@@ -202,32 +303,47 @@ class RecordingController(
             }
         } catch (t: Throwable) {
             Logger.e("RecordingController", "Unexpected error finalizing recording", t)
-            persistFailure(rowId, endedSession, targetFile, t.message ?: "Finalization error")
+            persistFailure(rowId, endedSession, targetFile, format, sourceLabel, t.message ?: "Finalization error")
             RecordingOutcome.Failure(RecordingStatus.FAILED, t.message ?: "Finalization error", targetFile)
         } finally {
-            runCatching { micProvider.cancelAndCleanup() }
-            activeSession = null
-            activeFile = null
-            activeCallRowId = null
+            if (usedShizuku) {
+                runCatching { shizukuProvider.cancelAndCleanup() }
+            } else {
+                runCatching { micProvider.cancelAndCleanup() }
+            }
+            resetActiveState()
             _state.value = RecordingControllerState.STOPPED
         }
     }
 
     suspend fun forceCleanup() = mutex.withLock {
         try {
-            micProvider.cancelAndCleanup()
+            if (activeUseShizuku) {
+                shizukuProvider.cancelAndCleanup()
+            } else {
+                micProvider.cancelAndCleanup()
+            }
         } finally {
-            activeSession = null
-            activeFile = null
-            activeCallRowId = null
+            resetActiveState()
             _state.value = RecordingControllerState.STOPPED
         }
+    }
+
+    private fun resetActiveState() {
+        activeSession = null
+        activeFile = null
+        activeCallRowId = null
+        activeUseShizuku = false
+        activeAudioFormat = "m4a"
+        activeSourceLabel = AudioSourceLabel.MICROPHONE_ONLY
     }
 
     private suspend fun persistFailure(
         rowId: Long?,
         session: CallSession,
         file: File?,
+        format: String,
+        sourceLabel: AudioSourceLabel,
         reason: String
     ) {
         val existing = rowId?.let { callRepository.getCallById(it) }
@@ -240,8 +356,8 @@ class RecordingController(
             durationSeconds = session.durationSeconds,
             filePath = null,
             fileName = null,
-            audioFormat = "m4a",
-            audioSource = AudioSourceLabel.MICROPHONE_ONLY,
+            audioFormat = format,
+            audioSource = sourceLabel,
             recordingStatus = RecordingStatus.FAILED,
             isTwoWayVerified = false,
             userConfirmedTwoWay = false,

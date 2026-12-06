@@ -11,12 +11,14 @@ enum class CallDirection {
 }
 
 enum class AudioSourceLabel {
+    SHIZUKU_VOICE_CALL,
     SYSTEM_IMPORTED,
     MICROPHONE_ONLY,
     NONE
 }
 
 enum class RecordingStatus {
+    COMPLETED_SHIZUKU,
     IMPORTED,
     COMPLETED_MIC_ONLY,
     FAILED,
