@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -81,3 +83,24 @@ jobs:
           name: callvault-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          APK_PATH="$(ls app/build/outputs/apk/debug/*.apk | head -n 1)"
+          if [ -z "$APK_PATH" ]; then
+            echo "No APK found to release"
+            exit 1
+          fi
+          cp "$APK_PATH" "CallVault-${TAG}.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "CallVault-${TAG}.apk" --clobber
+          else
+            gh release create "$TAG" "CallVault-${TAG}.apk" \
+              --title "CallVault ${TAG}" \
+              --notes "Automated build from commit ${{ github.sha }}" \
+              --latest
+          fi
